@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Python Справочник</title>
+<meta name="description" content="Минималистичный черно-белый справочник по Python: 75 функций и методов с примерами кода и встроенным терминалом Pyodide.">
 <style>
   :root {
     --bg:#0a0a0a; --panel:#000; --rule:#333; --text:#fff; --text-soft:#cfcfcf;
@@ -74,11 +75,11 @@
   .pg-btn:disabled { opacity:.4; cursor:not-allowed; }
   .pg-btn.primary { background:var(--ink); border-color:var(--ink); color:var(--ink-on); }
   .pg-btn.primary:hover:not(:disabled) { opacity:.8; }
-  .pg-code { background:var(--code-bg); border:0; border-bottom:1px solid var(--rule); border-radius:0; padding:12px 14px; font-family:var(--mono); font-size:13px; color:var(--code-text); line-height:1.6; resize:none; outline:none; height:150px; flex-shrink:0; width:100%; box-sizing:border-box; }
+  .pg-code { background:var(--code-bg); border:0; border-bottom:1px solid var(--rule); border-radius:0; padding:12px 14px; font-family:var(--mono); font-size:13px; color:var(--code-text); line-height:1.6; resize:none; outline:none; flex:1 1 0; min-height:0; overflow:auto; width:100%; box-sizing:border-box; }
   .pg-code::placeholder { color:var(--text-dim); }
-  .playground-output { flex:1; overflow:auto; padding:10px 14px; background:var(--code-bg); color:var(--code-text); font-family:var(--mono); font-size:12.5px; line-height:1.55; white-space:pre-wrap; word-break:break-word; }
+  .playground-output { flex:1 1 0; min-height:0; overflow:auto; padding:10px 14px; background:var(--code-bg); color:var(--code-text); font-family:var(--mono); font-size:12.5px; line-height:1.55; white-space:pre-wrap; word-break:break-word; }
   .playground-output:empty::before { content:attr(data-hint); color:var(--text-dim); }
-  .playground-status { padding:8px 20px; font-family:var(--mono); font-size:11px; letter-spacing:.04em; text-transform:uppercase; color:var(--text-dim); min-height:28px; }
+  .playground-status { padding:8px 20px; font-family:var(--mono); font-size:11px; letter-spacing:.04em; text-transform:uppercase; color:var(--text-dim); min-height:28px; flex-shrink:0; }
   .playground-status:not(:empty) { border-top:1px solid var(--rule); }
   .playground-status.running { color:var(--text); }
   .playground-status.success { color:var(--text); font-weight:600; }
@@ -88,11 +89,20 @@
     #search { width:100%; flex:1 1 100%; }
   }
   /* плавающий терминал: кнопка видна на всей странице */
-  .term-toggle { position:fixed; right:16px; bottom:16px; z-index:31; background:var(--panel); border:1px solid var(--rule); border-radius:0; padding:9px 12px; font-family:var(--mono); font-size:12px; letter-spacing:.04em; text-transform:uppercase; color:var(--text); cursor:pointer; transition:background .15s,color .15s,border-color .15s; }
+  .term-toggle { position:fixed; right:16px; bottom:16px; z-index:31; background:var(--panel); border:1px solid var(--rule); border-radius:0; padding:9px 12px; font-family:var(--mono); font-size:12px; letter-spacing:.04em; text-transform:uppercase; color:var(--text); cursor:grab; touch-action:none; user-select:none; transition:background .15s,color .15s,border-color .15s; }
   .term-toggle:hover, .term-toggle:focus-visible { background:var(--ink); color:var(--ink-on); border-color:var(--ink); outline:none; }
-  .term-panel { position:fixed; right:16px; bottom:64px; z-index:30; width:min(560px,calc(100vw - 32px)); height:min(540px,80vh); display:flex; flex-direction:column; background:var(--panel); border:1px solid var(--rule); border-radius:0; }
+  .term-toggle.dragging { cursor:grabbing; border-color:var(--ink); }
+  .term-panel { position:fixed; right:16px; bottom:64px; z-index:30; width:min(560px,calc(100vw - 32px)); height:min(540px,80vh); overflow:auto; min-width:320px; min-height:240px; max-width:95vw; max-height:90vh; display:flex; flex-direction:column; background:var(--panel); border:1px solid var(--rule); border-radius:0; }
   .term-panel[hidden] { display:none; }
-  .term-head { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 14px; border-bottom:1px solid var(--rule); font-family:var(--mono); font-size:12px; letter-spacing:.04em; text-transform:uppercase; color:var(--text); }
+  /* нативный уголок resize:both живёт только в правом нижнем углу, поэтому ручка своя и встаёт в угол напротив прижатого (см. placePanel) */
+  .term-grip { position:absolute; top:0; left:0; z-index:1; width:14px; height:14px; cursor:nwse-resize; touch-action:none; user-select:none; opacity:.55; transition:opacity .15s; background:linear-gradient(135deg, transparent 0 17%, var(--text-soft) 17% 26%, transparent 26% 36%, var(--text-soft) 36% 45%, transparent 45%); }
+  .term-grip.tr { left:auto; right:0; cursor:nesw-resize; transform:rotate(90deg); }
+  .term-grip.br { top:auto; bottom:0; transform:rotate(180deg); }
+  .term-grip.bl { top:auto; bottom:0; cursor:nesw-resize; transform:rotate(-90deg); }
+  .term-grip:hover { opacity:1; }
+  .term-head { flex-shrink:0; display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 14px; border-bottom:1px solid var(--rule); font-family:var(--mono); font-size:12px; letter-spacing:.04em; text-transform:uppercase; color:var(--text); }
+  .term-head > span, .term-head .pg-btn { white-space:nowrap; }
+  .term-head > span { min-width:0; overflow:hidden; text-overflow:ellipsis; }
   .term-close { background:transparent; border:1px solid var(--rule); border-radius:0; padding:4px 8px; font-family:var(--mono); font-size:12px; color:var(--text-soft); cursor:pointer; }
   .term-close:hover, .term-close:focus-visible { background:var(--ink); color:var(--ink-on); border-color:var(--ink); outline:none; }
 </style>
@@ -145,6 +155,7 @@
 
 <button id="term-toggle" class="term-toggle" type="button" title="Открыть терминал" aria-controls="term-panel" aria-expanded="false">&gt;_ Терминал</button>
 <div id="term-panel" class="term-panel" hidden aria-label="Терминал">
+  <div id="term-grip" class="term-grip" aria-hidden="true"></div>
   <div class="term-head">
     <span id="term-title">Терминал</span>
     <div class="playground-actions">
@@ -618,13 +629,102 @@ gridEl.addEventListener("click", async e => {
 // ===== ТЕРМИНАЛ (плавающая панель с редактором и выводом, тот же Pyodide) =====
 const termToggle = $("term-toggle"), termPanel = $("term-panel"), termClose = $("term-close");
 
+const termGrip = $("term-grip");
+let termAnchor = "br";
+
+function placePanel() {
+  if (termPanel.hidden) return;
+  const b = termToggle.getBoundingClientRect(), w = termPanel.offsetWidth, h = termPanel.offsetHeight;
+  const atLeft = b.left + b.width / 2 < innerWidth / 2, atTop = b.top + b.height / 2 < innerHeight / 2;
+  const left = Math.max(8, Math.min(atLeft ? b.left : b.right - w, innerWidth - w - 8));
+  const top = Math.max(8, Math.min(atTop ? b.bottom + 8 : b.top - h - 8, innerHeight - h - 8));
+  // прижимаем к краям экрана рядом с кнопкой, чтобы окно росло внутрь, а ручка ресайза уходила в противоположный угол
+  Object.assign(termPanel.style, {
+    left: atLeft ? left + "px" : "auto",
+    right: atLeft ? "auto" : (innerWidth - left - w) + "px",
+    top: atTop ? top + "px" : "auto",
+    bottom: atTop ? "auto" : (innerHeight - top - h) + "px"
+  });
+  termAnchor = (atTop ? "t" : "b") + (atLeft ? "l" : "r");
+  termGrip.className = "term-grip " + (atTop ? "b" : "t") + (atLeft ? "r" : "l");
+}
+
 function termSwitch(open) {
   termPanel.hidden = !open;
   termToggle.setAttribute("aria-expanded", String(open));
-  if (open) pgCode.focus();
+  if (open) { placePanel(); pgCode.focus(); }
 }
-termToggle.addEventListener("click", () => termSwitch(termPanel.hidden));
 termClose.addEventListener("click", () => termSwitch(false));
+
+// размер тянем за ручку в углу напротив прижатого: считаем прирост от краёв, к которым окно прижато
+let termResize = null;
+termGrip.addEventListener("pointerdown", e => {
+  if (e.button !== 0) return;
+  const r = termPanel.getBoundingClientRect();
+  termResize = { x: e.clientX, y: e.clientY, w: r.width, h: r.height };
+  try { termGrip.setPointerCapture(e.pointerId); } catch {}
+  e.preventDefault();
+});
+termGrip.addEventListener("pointermove", e => {
+  if (!termResize) return;
+  const clamp = (v, min, max) => Math.max(min, Math.min(v, max));
+  const w = termResize.w + (termAnchor[1] === "l" ? 1 : -1) * (e.clientX - termResize.x);
+  const h = termResize.h + (termAnchor[0] === "t" ? 1 : -1) * (e.clientY - termResize.y);
+  termPanel.style.width = clamp(w, 320, innerWidth * .95) + "px";
+  termPanel.style.height = clamp(h, 240, innerHeight * .9) + "px";
+});
+termGrip.addEventListener("pointerup", () => { termResize = null; });
+termGrip.addEventListener("pointercancel", () => { termResize = null; });
+
+// кнопку можно таскать мышью/пальцем; после отпускания прилипает к ближайшему углу (позиция запоминается)
+let termCorner = ["tl", "tr", "bl", "br"].includes(localStorage.getItem("termCorner")) ? localStorage.getItem("termCorner") : "br";
+let termDrag = null, termSuppressClick = false;
+function placeToggle(x, y) {
+  const w = termToggle.offsetWidth, h = termToggle.offsetHeight;
+  Object.assign(termToggle.style, {
+    left: Math.max(4, Math.min(x, innerWidth - w - 4)) + "px",
+    top: Math.max(4, Math.min(y, innerHeight - h - 4)) + "px",
+    right: "auto", bottom: "auto"
+  });
+}
+function applyCorner() {
+  const w = termToggle.offsetWidth, h = termToggle.offsetHeight, m = 16;
+  placeToggle(termCorner[1] === "l" ? m : innerWidth - w - m, termCorner[0] === "t" ? m : innerHeight - h - m);
+  placePanel();
+}
+termToggle.addEventListener("pointerdown", e => {
+  if (e.button !== 0) return;
+  const r = termToggle.getBoundingClientRect();
+  termDrag = { dx: e.clientX - r.left, dy: e.clientY - r.top, sx: e.clientX, sy: e.clientY, moved: false };
+  try { termToggle.setPointerCapture(e.pointerId); } catch {}
+});
+termToggle.addEventListener("pointermove", e => {
+  if (!termDrag) return;
+  if (!termDrag.moved && Math.hypot(e.clientX - termDrag.sx, e.clientY - termDrag.sy) < 5) return;
+  termDrag.moved = true;
+  termToggle.classList.add("dragging");
+  placeToggle(e.clientX - termDrag.dx, e.clientY - termDrag.dy);
+  placePanel();
+});
+termToggle.addEventListener("pointerup", () => {
+  if (!termDrag) return;
+  termSuppressClick = termDrag.moved;
+  termToggle.classList.remove("dragging");
+  if (termDrag.moved) {
+    const r = termToggle.getBoundingClientRect();
+    termCorner = (r.top + r.height / 2 < innerHeight / 2 ? "t" : "b") + (r.left + r.width / 2 < innerWidth / 2 ? "l" : "r");
+    localStorage.setItem("termCorner", termCorner);
+    applyCorner();
+  }
+  termDrag = null;
+});
+termToggle.addEventListener("pointercancel", () => { termDrag = null; termToggle.classList.remove("dragging"); applyCorner(); });
+termToggle.addEventListener("click", () => {
+  if (termSuppressClick) { termSuppressClick = false; return; }
+  termSwitch(termPanel.hidden);
+});
+addEventListener("resize", applyCorner);
+applyCorner();
 
 // ===== ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКА =====
 const langBtn = $("lang-toggle");
