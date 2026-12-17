@@ -36,7 +36,8 @@
   #theme-toggle { padding:7px 10px; font-size:14px; line-height:1; }
   #lang-toggle { padding:7px 12px; font-size:12px; line-height:1; letter-spacing:.04em; }
   .search-wrap { display:flex; gap:10px; align-items:flex-start; flex-wrap:wrap; }
-  #search { background:var(--panel); border:1px solid var(--rule); border-radius:0; padding:11px 14px; color:var(--text); font-family:var(--mono); font-size:14px; width:260px; flex:0 0 260px; outline:none; }
+  /* высота = высоте .filter-btn: 9px+9px отступы + строка 12px + 1px рамка = 36px */
+  #search { background:var(--panel); border:1px solid var(--rule); border-radius:0; padding:9px 12px; height:36px; color:var(--text); font-family:var(--mono); font-size:12px; width:300px; flex:0 0 300px; outline:none; }
   #search:focus { border-color:var(--ink); }
   #search::placeholder { color:var(--text-dim); }
   .filters { flex:1 1 100%; display:flex; flex-wrap:wrap; gap:0; border-top:1px solid var(--rule); border-left:1px solid var(--rule); }
@@ -97,7 +98,7 @@
   /* нативный уголок resize:both живёт только в правом нижнем углу, поэтому ручка своя и встаёт в угол напротив прижатого (см. placePanel) */
   .term-grip { position:absolute; top:0; left:0; z-index:1; width:14px; height:14px; cursor:nwse-resize; touch-action:none; user-select:none; opacity:.55; transition:opacity .15s; background:linear-gradient(135deg, transparent 0 17%, var(--text-soft) 17% 26%, transparent 26% 36%, var(--text-soft) 36% 45%, transparent 45%); }
   .term-grip.tr { left:auto; right:0; cursor:nesw-resize; transform:rotate(90deg); }
-  .term-grip.br { top:auto; bottom:0; transform:rotate(180deg); }
+  .term-grip.br { top:auto; bottom:0; left:auto; right:0; transform:rotate(180deg); }
   .term-grip.bl { top:auto; bottom:0; cursor:nesw-resize; transform:rotate(-90deg); }
   .term-grip:hover { opacity:1; }
   .term-head { flex-shrink:0; display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 14px; border-bottom:1px solid var(--rule); font-family:var(--mono); font-size:12px; letter-spacing:.04em; text-transform:uppercase; color:var(--text); }
@@ -105,6 +106,14 @@
   .term-head > span { min-width:0; overflow:hidden; text-overflow:ellipsis; }
   .term-close { background:transparent; border:1px solid var(--rule); border-radius:0; padding:4px 8px; font-family:var(--mono); font-size:12px; color:var(--text-soft); cursor:pointer; }
   .term-close:hover, .term-close:focus-visible { background:var(--ink); color:var(--ink-on); border-color:var(--ink); outline:none; }
+  /* свой модал ввода вместо нативного prompt(): его цвет браузер менять не даёт */
+  /* margin:auto — иначе сброс * { margin:0 } снимает центрирование top-layer диалога */
+  .input-dialog { margin:auto; background:var(--panel); color:var(--text); border:1px solid var(--rule); border-radius:0; padding:16px; width:min(420px,calc(100vw - 32px)); font-family:var(--mono); font-size:13px; }
+  .input-dialog::backdrop { background:rgba(0,0,0,.6); }
+  .input-dialog label { display:block; margin-bottom:10px; letter-spacing:.04em; }
+  .input-dialog input { display:block; width:100%; background:var(--code-bg); color:var(--code-text); border:1px solid var(--rule); border-radius:0; padding:8px 10px; font:inherit; outline:none; }
+  .input-dialog input:focus { border-color:var(--ink); }
+  .input-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:14px; }
 </style>
 </head>
 <body>
@@ -170,6 +179,17 @@ print(len(x))' spellcheck="false"></textarea>
   <div class="playground-output" id="pg-output"></div>
   <div class="playground-status" id="pg-status"></div>
 </div>
+
+<dialog id="input-dialog" class="input-dialog" aria-labelledby="input-label">
+  <form method="dialog">
+    <label id="input-label" for="input-value"></label>
+    <input id="input-value" type="text" autocomplete="off">
+    <div class="input-actions">
+      <button id="input-ok" class="pg-btn primary" type="submit" value="ok">OK</button>
+      <button id="input-cancel" class="pg-btn" type="submit" value="cancel">Отмена</button>
+    </div>
+  </form>
+</dialog>
 
 <script>
 const data = [
@@ -290,7 +310,7 @@ const UI = {
     copyTitle: "Скопировать имя и синтаксис", favTitle: "В избранное", loadTitle: "Открыть в Playground",
     run: "▶ Запустить", clear: "✕ Очистить",
     loading: "⏳ Загрузка Python…", running: "⏳ Выполнение…", done: "✓ Готово", error: "✗ Ошибка",
-    empty: "(пусто)", prompt: "Ввод для input():",
+    empty: "(пусто)", prompt: "Ввод для input():", ok: "OK", cancel: "Отмена",
     noNet: "Нет сети — для загрузки Python нужен интернет",
     loadFail: "Не удалось загрузить Pyodide — нужен интернет",
     themeDark: "Тёмная тема", themeLight: "Светлая тема",
@@ -307,7 +327,7 @@ const UI = {
     copyTitle: "Copy name and syntax", favTitle: "Add to favorites", loadTitle: "Open in Playground",
     run: "▶ Run", clear: "✕ Clear",
     loading: "⏳ Loading Python…", running: "⏳ Running…", done: "✓ Done", error: "✗ Error",
-    empty: "(empty)", prompt: "Input for input():",
+    empty: "(empty)", prompt: "Input for input():", ok: "OK", cancel: "Cancel",
     noNet: "No network — Python needs internet to load",
     loadFail: "Failed to load Pyodide — internet required",
     themeDark: "Dark theme", themeLight: "Light theme",
@@ -529,14 +549,25 @@ const setStatus = (text, cls) => {
   pgStatus.className = "playground-status" + (cls ? " " + cls : "");
 };
 
+// stdin в Pyodide 0.26 синхронный, поэтому свой модал нельзя ждать из Python: код с input() перезапускаем с накопленными ответами (replay)
+// shortcut: код с input() выполняется повторно — побочные эффекты и random между попытками расходятся, для примеров справочника ок
+const inputDialog = $("input-dialog"), inputLabel = $("input-label"), inputValue = $("input-value"),
+      inputOk = $("input-ok"), inputCancel = $("input-cancel");
+function askInput(text) {
+  return new Promise(resolve => {
+    inputLabel.textContent = text;
+    inputValue.value = "";
+    inputDialog.addEventListener("close", () => resolve(inputDialog.returnValue === "ok" ? inputValue.value : null), { once: true });
+    inputDialog.showModal();
+  });
+}
+
 async function execute() {
   if (pgRun.disabled) return;
   const code = pgCode.value.trim();
   if (!code) return;
   const myRun = ++runId;
   pgRun.disabled = true;
-  pgOutput.textContent = "";
-  pgOutput.className = "playground-output";
   setStatus(ui().loading, "running");
   let py, dec;
   // flush: иначе неполная строка (print(..., end="")) висит в буфере Python до следующего запуска
@@ -550,12 +581,26 @@ async function execute() {
     if (myRun !== runId) return;
     setStatus(ui().running, "running");
     // write отдаёт байты UTF-8 как есть — сохраняются и \n, и print(..., end="")
-    dec = new TextDecoder();
     const onOut = { write: buf => { pgOutput.textContent += dec.decode(buf, { stream: true }); return buf.length; } };
     py.setStdout(onOut);
     py.setStderr(onOut);
-    py.setStdin({ stdin: () => prompt(ui().prompt) });
-    await py.runPythonAsync(code);
+    const answers = [];
+    let needInput = false;
+    for (;;) {
+      pgOutput.textContent = "";
+      pgOutput.className = "playground-output";
+      dec = new TextDecoder();
+      needInput = false;
+      let idx = 0;
+      // конец очереди → null: Python бросает EOFError и прерывает попытку
+      py.setStdin({ stdin: () => (idx < answers.length ? answers[idx++] : (needInput = true, null)) });
+      let failed = null;
+      try { await py.runPythonAsync(code); } catch (e) { failed = e; }
+      if (!needInput) { if (failed) throw failed; break; }
+      const v = await askInput(ui().prompt);
+      if (v === null) { if (failed) throw failed; break; } // отмена — как у prompt(): EOFError
+      answers.push(v);
+    }
     flushOutput();
     if (!pgOutput.textContent) pgOutput.textContent = ui().empty;
     pgOutput.classList.add("success");
@@ -632,6 +677,12 @@ const termToggle = $("term-toggle"), termPanel = $("term-panel"), termClose = $(
 const termGrip = $("term-grip");
 let termAnchor = "br";
 
+// размер окна переживает перезагрузку; CSS max-width/max-height сами ужмут его под меньший экран
+let termSize;
+try { termSize = JSON.parse(localStorage.getItem("termSize")) || {}; } catch { termSize = {}; }
+if (Number.isFinite(termSize.w)) termPanel.style.width = termSize.w + "px";
+if (Number.isFinite(termSize.h)) termPanel.style.height = termSize.h + "px";
+
 function placePanel() {
   if (termPanel.hidden) return;
   const b = termToggle.getBoundingClientRect(), w = termPanel.offsetWidth, h = termPanel.offsetHeight;
@@ -673,7 +724,10 @@ termGrip.addEventListener("pointermove", e => {
   termPanel.style.width = clamp(w, 320, innerWidth * .95) + "px";
   termPanel.style.height = clamp(h, 240, innerHeight * .9) + "px";
 });
-termGrip.addEventListener("pointerup", () => { termResize = null; });
+termGrip.addEventListener("pointerup", () => {
+  if (termResize) localStorage.setItem("termSize", JSON.stringify({ w: termPanel.offsetWidth, h: termPanel.offsetHeight }));
+  termResize = null;
+});
 termGrip.addEventListener("pointercancel", () => { termResize = null; });
 
 // кнопку можно таскать мышью/пальцем; после отпускания прилипает к ближайшему углу (позиция запоминается)
@@ -743,6 +797,8 @@ function applyLang(l) {
   });
   pgRun.textContent = t.run;
   pgClear.textContent = t.clear;
+  inputOk.textContent = t.ok;
+  inputCancel.textContent = t.cancel;
   termTitleEl.textContent = t.termTitle;
   termToggle.textContent = ">_ " + t.termTitle;
   termToggle.title = t.termOpen;
