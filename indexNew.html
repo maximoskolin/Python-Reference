@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Справочник</title>
+<style>
+  :root {
+    --bg:#0b0b0d; --panel:#151518; --border:#2a2a30; --text:#e8e8ec; --text-soft:#b4b4bd;
+    --text-dim:#7c7c88; --accent:#e8e8ec; --accent-text:#cfcfd8; --accent-on:#0b0b0d;
+    --code-bg:#0e0e11; --code-text:#d6d6de; --output:#7ee787; --mark-bg:#e8e8ec;
+    --mark-text:#0b0b0d; --hover-shadow:rgba(255,255,255,.10); --verdict:#6e6e7a;
+    --error:#ff7b72; --success:#7ee787;
+  }
+  :root[data-theme="light"] {
+    --bg:#f4f4f6; --panel:#fff; --border:#dcdce2; --text:#16161a; --text-soft:#3d3d46;
+    --text-dim:#6b6b78; --accent:#16161a; --accent-text:#2a2a33; --accent-on:#fff;
+    --code-bg:#f0f0f3; --code-text:#1f1f26; --output:#1a7f37; --mark-bg:#ffe066;
+    --mark-text:#16161a; --hover-shadow:rgba(0,0,0,.14); --verdict:#6b6b78;
+    --error:#cf222e; --success:#1a7f37;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'Segoe UI',sans-serif; min-height:100vh; }
+  header { background:var(--panel); border-bottom:1px solid var(--border); padding:24px 32px; position:sticky; top:0; z-index:10; }
+  header h1 { font-size:22px; display:flex; align-items:center; gap:9px; color:var(--text); }
+  header h1 span { color:var(--text-dim); font-weight:400; }
+  .logo { width:26px; height:26px; flex-shrink:0; color:var(--text); }
+  .header-top { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+  #theme-toggle { padding:6px 10px; font-size:15px; line-height:1; }
+  .search-wrap { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  #search { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px 16px; color:var(--text); font-size:15px; width:240px; flex:0 0 240px; outline:none; }
+  #search:focus { border-color:var(--accent); }
+  #search::placeholder { color:var(--text-dim); }
+  .filters { display:flex; gap:8px; flex-wrap:wrap; }
+  .filter-btn { background:var(--panel); border:1px solid var(--border); border-radius:20px; padding:6px 14px; color:var(--text-dim); font-size:13px; cursor:pointer; transition:all .2s; display:inline-flex; align-items:center; }
+  .filter-btn:hover, .filter-btn.active { background:var(--accent); border-color:var(--accent); color:var(--accent-on); }
+  .container { max-width:1100px; margin:0 auto; padding:32px 24px 16px; }
+  .count { color:var(--verdict); font-size:13px; margin-bottom:20px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:16px; align-items:stretch; }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:20px; transition:border-color .2s,transform .2s,box-shadow .2s; display:flex; flex-direction:column; }
+  .card:hover { border-color:var(--accent); transform:translateY(-2px); box-shadow:0 6px 18px var(--hover-shadow); }
+  .card-top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:10px; }
+  .name-wrap { display:flex; align-items:center; gap:8px; min-width:0; }
+  .card h2 { font-size:17px; color:var(--accent); font-family:Consolas,monospace; overflow-wrap:anywhere; }
+  .tag { font-size:11px; padding:3px 8px; border-radius:10px; background:var(--bg); color:var(--text-dim); border:1px solid var(--border); white-space:nowrap; flex-shrink:0; }
+  .card p { font-size:14px; color:var(--text-soft); line-height:1.6; margin-bottom:12px; flex:1; }
+  .syntax { background:var(--bg); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-family:Consolas,monospace; font-size:13px; color:var(--accent-text); margin-bottom:10px; white-space:pre-wrap; overflow-x:auto; }
+  mark { background:var(--mark-bg); color:var(--mark-text); border-radius:3px; padding:0 1px; }
+  .example-wrap { position:relative; }
+  .example { background:var(--code-bg); border-radius:6px; padding:10px 40px 10px 12px; font-family:Consolas,monospace; font-size:13px; color:var(--code-text); white-space:pre; overflow-x:auto; min-height:42px; }
+  .copy-btn, .pg-load-btn, .fav-btn { background:transparent; border:1px solid var(--border); border-radius:6px; padding:6px; color:var(--text-dim); cursor:pointer; opacity:.5; transition:all .15s; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .copy-btn:hover, .copy-btn:focus-visible, .fav-btn:hover { opacity:1; color:var(--text); border-color:var(--accent); background:var(--bg); outline:none; }
+  .copy-btn.copied { opacity:1; color:var(--output); border-color:var(--output); }
+  .fav-btn { font-size:14px; line-height:1; }
+  .fav-btn.faved { opacity:1; color:var(--mark-bg); border-color:var(--mark-bg); }
+  .pg-load-btn { position:absolute; top:8px; right:8px; }
+  .pg-load-btn:hover { opacity:1; color:var(--accent); border-color:var(--accent); background:var(--bg); }
+  .no-results { text-align:center; color:var(--text-dim); font-size:16px; padding:60px 0; grid-column:1/-1; }
+  .playground { max-width:1052px; margin:0 auto 40px; background:var(--panel); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  .playground-header { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:16px 20px; border-bottom:1px solid var(--border); background:var(--bg); }
+  .playground-header h3 { font-size:15px; color:var(--accent); font-weight:600; }
+  .playground-actions { display:flex; gap:8px; }
+  .pg-btn { background:var(--panel); border:1px solid var(--border); border-radius:6px; padding:8px 14px; color:var(--text); font-size:13px; cursor:pointer; transition:all .15s; display:flex; align-items:center; gap:6px; }
+  .pg-btn:hover:not(:disabled) { border-color:var(--accent); color:var(--accent); }
+  .pg-btn:disabled { opacity:.4; cursor:not-allowed; }
+  .pg-btn.primary { background:var(--accent); border-color:var(--accent); color:var(--accent-on); }
+  .pg-btn.primary:hover:not(:disabled) { filter:brightness(1.1); }
+  .playground-split { display:grid; grid-template-columns:1fr 1fr; min-height:300px; }
+  .pg-code { background:var(--code-bg); border:none; border-right:1px solid var(--border); padding:16px; font-family:Consolas,monospace; font-size:14px; color:var(--code-text); line-height:1.6; resize:none; outline:none; }
+  .pg-code::placeholder { color:var(--text-dim); opacity:.5; }
+  .playground-output { background:var(--bg); padding:16px; font-family:Consolas,monospace; font-size:13px; color:var(--text-soft); overflow:auto; white-space:pre-wrap; word-break:break-word; }
+  .playground-output.success { color:var(--success); }
+  .playground-output.error { color:var(--error); }
+  .playground-status { padding:8px 20px; font-size:12px; color:var(--text-dim); min-height:28px; }
+  .playground-status.running { color:var(--accent); }
+  .playground-status.success { color:var(--success); }
+  .playground-status.error { color:var(--error); }
+  @media (max-width:768px) {
+    .playground-split { grid-template-columns:1fr; }
+    .pg-code { border-right:none; border-bottom:1px solid var(--border); }
+  }
+  @media (max-width:480px) {
+    header { padding:16px; }
+    #search { width:100%; flex:1 1 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <h1>
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="currentColor" d="M8 10A6 6 0 0 1 14 4H26A6 6 0 0 1 32 10V12A6 6 0 0 1 26 18V14H20V20A6 6 0 0 1 14 26A6 6 0 0 1 8 20Z"/>
+        <path fill="currentColor" d="M40 38A6 6 0 0 1 34 44H22A6 6 0 0 1 16 38V36A6 6 0 0 1 22 30V34H28V28A6 6 0 0 1 34 22A6 6 0 0 1 40 28Z"/>
+        <circle fill="currentColor" cx="17" cy="10" r="2.2"/>
+        <circle fill="currentColor" cx="31" cy="38" r="2.2"/>
+      </svg>
+      Python <span>Справочник</span>
+    </h1>
+    <button id="theme-toggle" class="filter-btn" type="button" title="Сменить тему">☀️</button>
+  </div>
+  <div class="search-wrap">
+    <input type="text" id="search" placeholder="Поиск: len, print, range…">
+    <div class="filters">
+      <button class="filter-btn active" data-cat="all">Все</button>
+      <button class="filter-btn" data-cat="fav">⭐ Избранное</button>
+      <button class="filter-btn" data-cat="строки">Строки</button>
+      <button class="filter-btn" data-cat="списки">Списки</button>
+      <button class="filter-btn" data-cat="словари">Словари</button>
+      <button class="filter-btn" data-cat="встроенные">Встроенные</button>
+      <button class="filter-btn" data-cat="математика">Математика</button>
+      <button class="filter-btn" data-cat="операции">Операции</button>
+      <button class="filter-btn" data-cat="файлы">Файлы</button>
+      <button class="filter-btn" data-cat="исключения">Исключения</button>
+      <button class="filter-btn" data-cat="модули">Модули</button>
+      <button class="filter-btn" data-cat="ооп">ООП</button>
+      <button class="filter-btn" data-cat="синтаксис">Синтаксис</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="count" id="count"></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<section class="playground" id="playground" aria-label="Playground">
+  <div class="playground-header">
+    <h3>🟦 Песочница</h3>
+    <div class="playground-actions">
+      <button id="pg-run" class="pg-btn primary" title="Запустить (Ctrl+Enter)">▶ Запустить</button>
+      <button id="pg-clear" class="pg-btn" title="Очистить">✕ Очистить</button>
+      <button id="pg-example" class="pg-btn" title="Загрузить последний пример" disabled>📋 Пример</button>
+    </div>
+  </div>
+  <div class="playground-split">
+    <textarea id="pg-code" class="pg-code" placeholder='print("Hello, world!")
+x = [1, 2, 3]
+print(len(x))' spellcheck="false"></textarea>
+    <div class="playground-output" id="pg-output"></div>
+  </div>
+  <div class="playground-status" id="pg-status"></div>
+</section>
+
+<script>
+const data = [
+  { name: "print()", cat: "встроенные", desc: "Выводит текст или значение в консоль. Первая функция, которую изучают.", syntax: "print(value, ..., sep=' ', end='\\n')", example: 'print("Hello, world!")       # Hello, world!\nprint(1, 2, 3, sep="-")      # 1-2-3\nprint("No newline", end="")  # без \\n' },
+  { name: "len()", cat: "встроенные", desc: "Возвращает количество элементов в объекте: строке, списке, словаре и т.д.", syntax: "len(object)", example: 'len("hello")    # 5\nlen([1, 2, 3])  # 3\nlen({"a": 1})   # 1' },
+  { name: "range()", cat: "встроенные", desc: "Генерирует последовательность чисел. Часто используется в цикле for.", syntax: "range(stop)  or  range(start, stop, step)", example: 'list(range(5))         # [0, 1, 2, 3, 4]\nlist(range(1, 6))      # [1, 2, 3, 4, 5]\nlist(range(0, 10, 2))  # [0, 2, 4, 6, 8]' },
+  { name: "type()", cat: "встроенные", desc: "Возвращает тип объекта. Полезно при отладке, когда не знаешь, какие данные пришли.", syntax: "type(object)", example: "type(42)       # <class 'int'>\ntype(\"hello\")  # <class 'str'>\ntype([1,2,3])  # <class 'list'>" },
+  { name: "int()", cat: "встроенные", desc: "Преобразует строку или дробное число в целое.", syntax: "int(value)", example: 'int("42")        # 42\nint(3.9)         # 3  (отбрасывает, не округляет)\nint("0b101", 2)  # 5 (из двоичной)' },
+  { name: "str()", cat: "встроенные", desc: "Преобразует любой объект в строку.", syntax: "str(object)", example: 'str(42)       # "42"\nstr(3.14)     # "3.14"\nstr([1,2,3])  # "[1, 2, 3]"' },
+  { name: "input()", cat: "встроенные", desc: "Читает строку, введённую пользователем с клавиатуры. Всегда возвращает строку.", syntax: "input(prompt)", example: 'name = input("What is your name? ")\nprint("Hello,", name)\n# Возвращает str — если нужно число, оберни в int()' },
+  { name: "sorted()", cat: "встроенные", desc: "Возвращает новый отсортированный список. Исходный не изменяет.", syntax: "sorted(iterable, key=None, reverse=False)", example: 'sorted([3, 1, 4, 1, 5])              # [1, 1, 3, 4, 5]\nsorted([3, 1, 5], reverse=True)      # [5, 3, 1]\nsorted(["banana","apple","cherry"])  # по алфавиту' },
+  { name: "enumerate()", cat: "встроенные", desc: "Добавляет счётчик к итерируемому объекту. Полезно, когда в цикле нужен индекс.", syntax: "enumerate(iterable, start=0)", example: 'fruits = ["apple", "banana", "cherry"]\nfor i, fruit in enumerate(fruits):\n    print(i, fruit)\n# 0 apple\n# 1 banana\n# 2 cherry' },
+  { name: "zip()", cat: "встроенные", desc: "Объединяет несколько списков в пары. Останавливается на самом коротком.", syntax: "zip(iterable1, iterable2, ...)", example: 'names = ["Ann", "Bob"]\nages = [25, 30]\nfor name, age in zip(names, ages):\n    print(name, age)\n# Ann 25\n# Bob 30' },
+  { name: ".upper()", cat: "строки", desc: "Возвращает копию строки в верхнем регистре.", syntax: "string.upper()", example: '"hello".upper()  # "HELLO"\n"Hello".upper()  # "HELLO"' },
+  { name: ".lower()", cat: "строки", desc: "Возвращает копию строки в нижнем регистре.", syntax: "string.lower()", example: '"HELLO".lower()        # "hello"\n"Hello World".lower()  # "hello world"' },
+  { name: ".strip()", cat: "строки", desc: "Удаляет пробелы (или указанные символы) с обоих концов строки.", syntax: "string.strip(chars=None)", example: '"  hello  ".strip()      # "hello"\n"***text***".strip("*")  # "text"' },
+  { name: ".split()", cat: "строки", desc: "Разбивает строку на список по разделителю. По умолчанию — по пробелам.", syntax: "string.split(separator=None)", example: '"a b c".split()     # ["a", "b", "c"]\n"a,b,c".split(",")  # ["a", "b", "c"]\n"1-2-3".split("-")  # ["1", "2", "3"]' },
+  { name: ".join()", cat: "строки", desc: "Соединяет элементы списка в строку через разделитель.", syntax: "separator.join(list)", example: '", ".join(["apple", "banana"])  # "apple, banana"\n"-".join(["2024", "01", "15"])  # "2024-01-15"\n"".join(["a","b","c"])          # "abc"' },
+  { name: ".replace()", cat: "строки", desc: "Заменяет все вхождения подстроки на другую строку.", syntax: "string.replace(old, new, count=-1)", example: '"hello world".replace("world", "Python")  # "hello Python"\n"aaaa".replace("a", "b", 2)               # "bbaa"' },
+  { name: ".format()", cat: "строки", desc: "Подставляет значения в строку через фигурные скобки {}.", syntax: "string.format(values)", example: '"Hello, {}!".format("Ann")      # "Hello, Ann!"\n"{} + {} = {}".format(1, 2, 3)  # "1 + 2 = 3"\n"{name}".format(name="Bob")     # "Bob"' },
+  { name: ".append()", cat: "списки", desc: "Добавляет элемент в конец списка. Изменяет список на месте.", syntax: "list.append(element)", example: 'nums = [1, 2, 3]\nnums.append(4)\nprint(nums)  # [1, 2, 3, 4]' },
+  { name: ".pop()", cat: "списки", desc: "Удаляет и возвращает элемент по индексу. По умолчанию — последний.", syntax: "list.pop(index=-1)", example: 'nums = [1, 2, 3, 4]\nnums.pop()   # вернёт 4, список: [1, 2, 3]\nnums.pop(0)  # вернёт 1, список: [2, 3]' },
+  { name: ".extend()", cat: "списки", desc: "Добавляет все элементы другого списка в конец. В отличие от append не вкладывает список.", syntax: "list.extend(iterable)", example: 'a = [1, 2]\na.extend([3, 4])\nprint(a)  # [1, 2, 3, 4]\n# append([3,4]) дал бы [1, 2, [3, 4]]' },
+  { name: ".remove()", cat: "списки", desc: "Удаляет первое вхождение значения из списка. Если не найдено — ошибка.", syntax: "list.remove(value)", example: 'nums = [1, 2, 3, 2]\nnums.remove(2)\nprint(nums)  # [1, 3, 2]  — удалено первое' },
+  { name: ".sort()", cat: "списки", desc: "Сортирует список на месте. В отличие от sorted() не создаёт новый список.", syntax: "list.sort(key=None, reverse=False)", example: 'nums = [3, 1, 4, 1, 5]\nnums.sort()\nprint(nums)              # [1, 1, 3, 4, 5]\nnums.sort(reverse=True)  # [5, 4, 3, 1, 1]' },
+  { name: ".get()", cat: "словари", desc: "Возвращает значение по ключу. Если ключа нет — None или значение по умолчанию (без ошибки).", syntax: "dict.get(key, default=None)", example: 'd = {"name": "Ann", "age": 25}\nd.get("name")            # "Ann"\nd.get("city")            # None\nd.get("city", "Moscow")  # "Moscow"' },
+  { name: ".keys()", cat: "словари", desc: "Возвращает все ключи словаря.", syntax: "dict.keys()", example: 'd = {"a": 1, "b": 2}\nlist(d.keys())  # ["a", "b"]\nfor k in d.keys():\n    print(k)    # a, b' },
+  { name: ".values()", cat: "словари", desc: "Возвращает все значения словаря.", syntax: "dict.values()", example: 'd = {"a": 1, "b": 2}\nlist(d.values())  # [1, 2]\nfor v in d.values():\n    print(v)      # 1, 2' },
+  { name: ".items()", cat: "словари", desc: "Возвращает пары (ключ, значение). Удобно для обхода словаря.", syntax: "dict.items()", example: 'd = {"name": "Ann", "age": 25}\nfor key, val in d.items():\n    print(key, ":", val)\n# name : Ann\n# age : 25' },
+  { name: "abs()", cat: "математика", desc: "Возвращает модуль числа (абсолютную величину).", syntax: "abs(number)", example: "abs(-5)    # 5\nabs(3.14)  # 3.14\nabs(-0.5)  # 0.5" },
+  { name: "round()", cat: "математика", desc: "Округляет число до указанного количества знаков после запятой.", syntax: "round(number, ndigits=0)", example: 'round(3.7)         # 4\nround(3.14159, 2)  # 3.14\nround(2.5)         # 2  (банковское округление!)' },
+  { name: "max()", cat: "математика", desc: "Возвращает максимальное значение из набора или итерируемого объекта.", syntax: "max(iterable)  or  max(a, b, c, ...)", example: 'max(1, 5, 3)           # 5\nmax([10, 2, 8])        # 10\nmax("apple","banana")  # "banana" (сравнение по символам)' },
+  { name: "min()", cat: "математика", desc: "Возвращает минимальное значение из набора или итерируемого объекта.", syntax: "min(iterable)  or  min(a, b, c, ...)", example: 'min(1, 5, 3)     # 1\nmin([10, 2, 8])  # 2' },
+  { name: "sum()", cat: "математика", desc: "Суммирует все элементы итерируемого объекта.", syntax: "sum(iterable, start=0)", example: 'sum([1, 2, 3, 4])   # 10\nsum([1, 2, 3], 10)  # 16  (10 + 1+2+3)\nsum(range(1, 101))  # 5050' },
+  { name: "open()", cat: "файлы", desc: "Открывает файл и возвращает объект файла. Всегда используй с with — файл закроется автоматически.", syntax: "open(path, mode='r', encoding=None)", example: '# Запись в файл\nwith open("file.txt", "w", encoding="utf-8") as f:\n    f.write("Hello!")\n\n# Чтение файла\nwith open("file.txt", "r", encoding="utf-8") as f:\n    text = f.read()\nprint(text)  # Hello!' },
+  { name: ".read()", cat: "файлы", desc: "Читает весь файл и возвращает строку.", syntax: "file.read()", example: 'with open("file.txt", "w", encoding="utf-8") as f:\n    f.write("Hello!\\nSecond line")\n\nwith open("file.txt", "r", encoding="utf-8") as f:\n    content = f.read()\nprint(content)  # весь текст файла' },
+  { name: ".readline()", cat: "файлы", desc: "Читает одну строку из файла. Каждый вызов переходит к следующей.", syntax: "file.readline()", example: 'with open("file.txt", "w", encoding="utf-8") as f:\n    f.write("line1\\nline2\\n")\n\nwith open("file.txt", "r", encoding="utf-8") as f:\n    line1 = f.readline()                 # первая строка\n    line2 = f.readline()                 # вторая строка\n    print(line1.strip(), line2.strip())  # line1 line2' },
+  { name: ".readlines()", cat: "файлы", desc: "Читает все строки файла и возвращает список строк.", syntax: "file.readlines()", example: 'with open("file.txt", "w", encoding="utf-8") as f:\n    f.write("line1\\nline2\\nline3\\n")\n\nwith open("file.txt", "r", encoding="utf-8") as f:\n    lines = f.readlines()\nprint(lines)  # [\'line1\\n\', \'line2\\n\', \'line3\\n\']' },
+  { name: ".write()", cat: "файлы", desc: "Записывает строку в файл. Режим 'w' перезаписывает, 'a' дописывает в конец.", syntax: "file.write(string)", example: '# Перезапись файла\nwith open("file.txt", "w", encoding="utf-8") as f:\n    f.write("New text\\n")\n\n# Дописать в конец\nwith open("file.txt", "a", encoding="utf-8") as f:\n    f.write("Another line\\n")' },
+  { name: "try / except", cat: "исключения", desc: "Ловит ошибки, чтобы программа не падала. Код в try выполняется, при ошибке — переход в except.", syntax: "try:\n    ...\nexcept ErrorType as e:\n    ...", example: 'try:\n    x = int("not a number")\nexcept ValueError as e:\n    print("Error:", e)\n# Error: invalid literal for int()...' },
+  { name: "try / except / finally", cat: "исключения", desc: "finally выполняется всегда — и при ошибке, и без неё. Используется для закрытия файлов и соединений.", syntax: "try:\n    ...\nexcept:\n    ...\nfinally:\n    ...", example: 'try:\n    f = open("file.txt")\n    data = f.read()\nexcept FileNotFoundError:\n    print("File not found")\nfinally:\n    print("This always runs")' },
+  { name: "raise", cat: "исключения", desc: "Явно вызывает исключение. Используется, когда данные некорректны.", syntax: "raise ErrorType(message)", example: 'def divide(a, b):\n    if b == 0:\n        raise ValueError("Divisor cannot be 0")\n    return a / b\n\ntry:\n    divide(10, 0)\nexcept ValueError as e:\n    print("Error:", e)  # Error: Divisor cannot be 0' },
+  { name: "Exception", cat: "исключения", desc: "Базовый класс всех исключений. Используется, когда нужно поймать любую ошибку.", syntax: "except Exception as e:", example: 'try:\n    result = 10 / 0\nexcept Exception as e:\n    print(type(e).__name__, ":", e)\n# ZeroDivisionError : division by zero' },
+  { name: "os.path", cat: "модули", desc: "Работа с путями к файлам и папкам. Не зависит от операционной системы.", syntax: "import os", example: 'import os\n\nos.path.exists("file.txt")          # True/False\nos.path.join("folder", "file.txt")  # "folder/file.txt"\nos.path.basename("/a/b/c.txt")      # "c.txt"\nos.listdir(".")                     # список файлов в папке' },
+  { name: "datetime", cat: "модули", desc: "Работа с датой и временем.", syntax: "from datetime import datetime, timedelta", example: 'from datetime import datetime, timedelta\n\nnow = datetime.now()\nprint(now)                       # 2024-01-15 14:30:00\nprint(now.year)                  # 2024\nprint(now.strftime("%d.%m.%Y"))  # 15.01.2024\n\ntomorrow = now + timedelta(days=1)' },
+  { name: "random", cat: "модули", desc: "Генерирует случайные числа и выбирает случайные элементы.", syntax: "import random", example: 'import random\n\nrandom.randint(1, 10)         # случайное целое 1-10\nrandom.random()               # случайное дробное 0.0-1.0\nrandom.choice(["a","b","c"])  # случайный элемент\n\nnums = [1, 2, 3, 4]\nrandom.shuffle(nums)          # перемешивает nums на месте\nprint(nums)' },
+  { name: "json", cat: "модули", desc: "Чтение и запись JSON — стандартного формата обмена данными.", syntax: "import json", example: 'import json\n\ndata = {"name": "Ann", "age": 25}\njson_str = json.dumps(data, ensure_ascii=False)\n\nobj = json.loads(json_str)\nprint(obj["name"])  # Ann' },
+  { name: "math", cat: "модули", desc: "Математические функции: корень, степень, тригонометрия, константы.", syntax: "import math", example: 'import math\n\nmath.sqrt(16)      # 4.0\nmath.pow(2, 10)    # 1024.0\nmath.pi            # 3.14159...\nmath.floor(3.9)    # 3\nmath.ceil(3.1)     # 4\nmath.factorial(5)  # 120' },
+  { name: "class", cat: "ооп", desc: "Создаёт новый тип данных — шаблон для объектов с общими атрибутами и методами.", syntax: "class ClassName:", example: 'class Dog:\n    def __init__(self, name, breed):\n        self.name = name\n        self.breed = breed\n\n    def bark(self):\n        print(f"{self.name} says: Woof!")\n\ndog = Dog("Rex", "Labrador")\ndog.bark()  # Rex says: Woof!' },
+  { name: "__init__()", cat: "ооп", desc: "Конструктор класса — вызывается автоматически при создании объекта. Здесь задаются начальные атрибуты.", syntax: "def __init__(self, params):", example: 'class Person:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\np = Person("Ann", 25)\nprint(p.name)  # Ann\nprint(p.age)   # 25' },
+  { name: "inheritance", cat: "ооп", desc: "Дочерний класс наследует методы и атрибуты родительского. Нужно, чтобы не дублировать код.", syntax: "class Child(Parent):", example: 'class Animal:\n    def __init__(self, name):\n        self.name = name\n    def breathe(self):\n        print("Breathing")\n\nclass Cat(Animal):\n    def meow(self):\n        print(f"{self.name}: Meow!")\n\ncat = Cat("Murzik")\ncat.breathe()  # Breathing\ncat.meow()     # Murzik: Meow!' },
+  { name: "__str__()", cat: "ооп", desc: "Определяет, как объект выглядит при выводе. Без него print покажет адрес в памяти.", syntax: "def __str__(self):", example: 'class Point:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n    def __str__(self):\n        return f"Point({self.x}, {self.y})"\n\np = Point(3, 5)\nprint(p)  # Point(3, 5)' },
+  { name: "@property", cat: "ооп", desc: "Превращает метод в атрибут — доступ без скобок. Используется для вычисляемых полей.", syntax: "@property", example: 'class Circle:\n    def __init__(self, radius):\n        self.radius = radius\n\n    @property\n    def area(self):\n        import math\n        return math.pi * self.radius ** 2\n\nc = Circle(5)\nprint(c.area)  # 78.53...' },
+
+  // --- МАТЕМАТИЧЕСКИЕ ОПЕРАЦИИ ---
+  { name: "+ - * /", cat: "операции", desc: "Базовая арифметика: сложение, вычитание, умножение, деление. Деление всегда возвращает дробное число.", syntax: "a + b   a - b   a * b   a / b", example: '5 + 3  # 8\n5 - 3  # 2\n5 * 3  # 15\n7 / 2  # 3.5  (всегда float)' },
+  { name: "//", cat: "операции", desc: "Целочисленное деление — деление с округлением вниз до целого.", syntax: "a // b", example: '7 // 2    # 3\n7.5 // 2  # 3.0\n-7 // 2   # -4  (округляет вниз, не к нулю)' },
+  { name: "%", cat: "операции", desc: "Остаток от деления. Используется для проверки кратности и циклических шагов.", syntax: "a % b", example: '7 % 2     # 1\n10 % 5    # 0  (делится нацело)\n125 % 10  # 5  (последняя цифра числа)' },
+  { name: "**", cat: "операции", desc: "Возведение в степень. a ** b — возводит a в степень b.", syntax: "a ** b", example: "2 ** 3    # 8\n2 ** 0.5  # 1.414...  (квадратный корень)\n9 ** -1   # 0.111...  (обратная величина)" },
+  { name: "== != < >", cat: "операции", desc: "Операторы сравнения. Всегда возвращают True или False.", syntax: "== != < > <= >=", example: "5 == 3     # False\n5 != 3     # True\n'a' < 'b'  # True  (по порядку в таблице символов)\n10 >= 10   # True" },
+  { name: "and / or / not", cat: "операции", desc: "Логические операторы: and — оба условия истинны, or — хотя бы одно, not — переворот.", syntax: "a and b   a or b   not a", example: "True and False  # False\nTrue or False   # True\nnot True        # False\n\nage = 20\nhas_ticket = True\nif age > 18 and has_ticket:\n    print(\"Проходите\")" },
+  { name: "+= -= *=", cat: "операции", desc: "Сокращённое присваивание — короткая запись операции с самим собой.", syntax: "x += y  (то же, что x = x + y)", example: 'x = 10\nx += 5  # 15\nx -= 3  # 12\nx *= 2  # 24' },
+
+  // --- УСЛОВИЯ И ЦИКЛЫ ---
+  { name: "if / elif / else", cat: "синтаксис", desc: "Проверка условия. if — если истинно, elif — иначе если это, else — иначе. Отступы обязательны.", syntax: "if условие:\n    ...\nelif условие:\n    ...\nelse:\n    ...", example: "age = 20\n\nif age < 18:\n    print(\"Ребёнок\")\nelif age < 65:\n    print(\"Взрослый\")\nelse:\n    print(\"Пенсионер\")\n# Взрослый" },
+  { name: "while", cat: "синтаксис", desc: "Цикл, пока условие истинно. Не забудь менять условие внутри — иначе цикл бесконечный.", syntax: "while условие:\n    ...", example: 'i = 0\nwhile i < 5:\n    print(i)  # 0 1 2 3 4\n    i += 1' },
+  { name: "for", cat: "синтаксис", desc: "Цикл по любой последовательности: списку, строке, range, словарю.", syntax: "for переменная in последовательность:\n    ...", example: 'for i in range(3):\n    print(i)       # 0 1 2\n\nfor letter in "abc":\n    print(letter)  # a b c' },
+  { name: "break / continue", cat: "синтаксис", desc: "break — немедленно выходит из цикла. continue — пропускает текущий шаг и идёт к следующему.", syntax: "break\ncontinue", example: 'for i in range(5):\n    if i == 3:\n        break\n    print(i)  # 0 1 2\n\nfor i in range(5):\n    if i == 3:\n        continue\n    print(i)  # 0 1 2 4' },
+
+  // --- ДОПОЛНИТЕЛЬНЫЕ ВСТРОЕННЫЕ ---
+  { name: "isinstance()", cat: "встроенные", desc: "Проверяет, является ли объект данным типом. Безопаснее type() — учитывает наследование.", syntax: "isinstance(object, type)", example: 'isinstance(42, int)               # True\nisinstance("hi", int)             # False\nisinstance([1,2], (list, tuple))  # True (один из типов)' },
+  { name: "any() / all()", cat: "встроенные", desc: "any — True, если хотя бы один элемент истинен. all — True, если истинны все.", syntax: "any(iterable)   all(iterable)", example: 'any([0, 0, 1])  # True\nall([0, 0, 1])  # False\nall([])         # True' },
+  { name: "map() / filter()", cat: "встроенные", desc: "map применяет функцию к каждому элементу, filter оставляет элементы, где функция истинна.", syntax: "map(func, iterable)\nfilter(func, iterable)", example: "list(map(str, [1, 2, 3]))                    # ['1', '2', '3']\nlist(filter(lambda x: x > 2, [1, 2, 3, 4]))  # [3, 4]" },
+
+  // --- ДОПОЛНИТЕЛЬНЫЕ СТРОКИ ---
+  { name: "f-строки", cat: "строки", desc: "Форматированные строки — современный способ вставки значений в строку. f\"...\" с фигурными скобками.", syntax: "f\"текст {выражение}\"", example: 'name = "Ann"\nage = 25\nprint(f"{name}: {age}")  # Ann: 25\nprint(f"{age * 2}")      # 50\nprint(f"{3.14159:.2f}")  # 3.14' },
+  { name: ".find()", cat: "строки", desc: "Возвращает индекс подстроки. Если не найдена — возвращает -1 (в отличие от index не бросает ошибку).", syntax: "string.find(substring)", example: '"hello".find("l")   # 2\n"hello".find("z")   # -1\n"hello".find("ll")  # 2' },
+  { name: ".count()", cat: "строки", desc: "Считает, сколько раз подстрока встречается в строке.", syntax: "string.count(substring)", example: '"aaa".count("a")    # 3\n"hello".count("l")  # 2\n"hello".count("z")  # 0' },
+  { name: ".startswith() / .endswith()", cat: "строки", desc: "Проверяет, начинается ли строка с данного префикса или заканчивается суффиксом.", syntax: "string.startswith(prefix)\nstring.endswith(suffix)", example: '"file.txt".endswith(".txt")             # True\n"https://site.com".startswith("https")  # True' },
+  { name: ".isdigit() / .isalpha()", cat: "строки", desc: "Проверяет, состоит ли строка только из цифр или только из букв.", syntax: "string.isdigit()\nstring.isalpha()", example: '"123".isdigit()   # True\n"abc".isalpha()   # True\n"abc1".isdigit()  # False' },
+
+  // --- ДОПОЛНИТЕЛЬНЫЕ СПИСКИ ---
+  { name: ".insert()", cat: "списки", desc: "Вставляет элемент по указанному индексу, сдвигая остальные вправо.", syntax: "list.insert(index, element)", example: "nums = [1, 2, 3]\nnums.insert(0, 99)\nprint(nums)  # [99, 1, 2, 3]" },
+  { name: ".index()", cat: "списки", desc: "Возвращает индекс первого вхождения значения. Если не найдено — ошибка ValueError.", syntax: "list.index(value)", example: "nums = [10, 20, 30]\nprint(nums.index(20))  # 1\n# nums.index(99) — ValueError" },
+  { name: ".reverse()", cat: "списки", desc: "Разворачивает порядок элементов в списке на месте.", syntax: "list.reverse()", example: "nums = [1, 2, 3]\nnums.reverse()\nprint(nums)  # [3, 2, 1]" },
+  { name: "list comprehension", cat: "списки", desc: "Компактный способ создать список из итерируемого объекта. Заменяет цикл с append.", syntax: "[выражение for элемент in iterable if условие]", example: '[x ** 2 for x in range(5)]           # [0, 1, 4, 9, 16]\n[x for x in range(10) if x % 2]      # [1, 3, 5, 7, 9]\n[n.upper() for n in ["ann", "bob"]]  # ["ANN", "BOB"]' },
+
+  // --- ДОПОЛНИТЕЛЬНЫЕ СЛОВАРИ ---
+  { name: ".update()", cat: "словари", desc: "Добавляет или обновляет ключи из другого словаря.", syntax: "dict.update(other)", example: 'd = {"a": 1}\nd.update({"b": 2, "a": 9})\nprint(d)  # {"a": 9, "b": 2}' },
+  { name: ".pop() (словарь)", cat: "словари", desc: "Удаляет ключ и возвращает его значение. Если ключа нет — ошибка или значение по умолчанию.", syntax: "dict.pop(key, default=None)", example: 'd = {"a": 1, "b": 2}\nprint(d.pop("a"))     # 1, словарь: {"b": 2}\nprint(d.pop("z", 0))  # 0 — без ошибки' },
+];
+
+let currentCat = "all";
+const $ = id => document.getElementById(id);
+const searchInput = $("search"), gridEl = $("grid"), countEl = $("count");
+
+const escapeHtml = t => String(t).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+function escapeRegExp(t) {
+  return t.replace(/[.*+?^${}()|[\]\\]/g, ch => "\\" + ch);
+}
+
+// ===== ИЗБРАННОЕ: храним ИМЕНА карточек, а не индексы =====
+// try: битый JSON в localStorage не должен ронять всю страницу
+let favs;
+try { favs = new Set(JSON.parse(localStorage.getItem("favs") || "[]").filter(x => typeof x === "string")); }
+catch { favs = new Set(); }
+const saveFavs = () => localStorage.setItem("favs", JSON.stringify([...favs]));
+
+// ===== ТЕМА =====
+const themeBtn = $("theme-toggle");
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  localStorage.setItem("theme", t);
+  themeBtn.textContent = t === "light" ? "🌙" : "☀️";
+  themeBtn.title = t === "light" ? "Тёмная тема" : "Светлая тема";
+}
+applyTheme(localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+themeBtn.addEventListener("click", () =>
+  applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light"));
+
+function highlight(text, query) {
+  if (!query) return escapeHtml(text);
+  const re = new RegExp(escapeRegExp(query), "gi");
+  let res = "", last = 0, m;
+  while ((m = re.exec(text)) !== null) {
+    res += escapeHtml(text.slice(last, m.index)) + "<mark>" + escapeHtml(m[0]) + "</mark>";
+    last = m.index + m[0].length;
+  }
+  return res + escapeHtml(text.slice(last));
+}
+
+function render(query = "", cat = "all") {
+  const q = query.trim(), needle = q.toLowerCase();
+
+  const filtered = data
+    .map((item, idx) => ({ item, idx }))
+    .filter(({ item }) => {
+      const matchCat =
+        cat === "all" ? true :
+        cat === "fav" ? favs.has(item.name) :
+        item.cat === cat;
+      const matchQuery = !needle ||
+        item.name.toLowerCase().includes(needle) ||
+        item.desc.toLowerCase().includes(needle) ||
+        item.syntax.toLowerCase().includes(needle) ||
+        item.example.toLowerCase().includes(needle);
+      return matchCat && matchQuery;
+    });
+
+  countEl.textContent = `Найдено: ${filtered.length} из ${data.length}`;
+
+  if (!filtered.length) {
+    let msg;
+    if (cat === "fav" && !q) msg = "В избранном пусто. Нажми ★ на карточках, чтобы добавить сюда.";
+    else if (cat === "fav") msg = `В избранном ничего не найдено по запросу «${escapeHtml(q)}»`;
+    else msg = `Ничего не найдено по запросу «${escapeHtml(q)}»`;
+    gridEl.innerHTML = `<div class="no-results">${msg}</div>`;
+    return;
+  }
+
+  gridEl.innerHTML = filtered.map(({ item, idx }) => `
+    <div class="card">
+      <div class="card-top">
+        <div class="name-wrap">
+          <h2>${highlight(item.name, q)}</h2>
+          <button class="copy-btn" type="button" title="Скопировать имя и синтаксис" data-name="${escapeHtml(item.name)}" data-syntax="${escapeHtml(item.syntax)}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          </button>
+          <button class="fav-btn ${favs.has(item.name) ? "faved" : ""}" type="button" title="В избранное" data-key="${escapeHtml(item.name)}">★</button>
+        </div>
+        <span class="tag">${escapeHtml(item.cat)}</span>
+      </div>
+      <p>${highlight(item.desc, q)}</p>
+      <div class="syntax">${highlight(item.syntax, q)}</div>
+      <div class="example-wrap">
+        <div class="example">${escapeHtml(item.example)}</div>
+        <button class="pg-load-btn" type="button" title="Открыть в Playground" data-example="${idx}">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+        </button>
+      </div>
+    </div>`).join("");
+}
+
+searchInput.addEventListener("input", e => render(e.target.value, currentCat));
+searchInput.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  e.target.value = "";
+  render("", currentCat);
+  e.target.blur();
+});
+
+document.addEventListener("keydown", e => {
+  const t = e.target.tagName;
+  if (e.key !== "/" || t === "INPUT" || t === "TEXTAREA" || e.target.isContentEditable) return;
+  e.preventDefault();
+  searchInput.focus();
+  searchInput.select();
+});
+
+document.querySelectorAll(".filter-btn[data-cat]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".filter-btn[data-cat]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentCat = btn.dataset.cat;
+    render(searchInput.value, currentCat);
+  });
+});
+
+// ======= PLAYGROUND (Pyodide — настоящий CPython в браузере) =======
+const pgCode = $("pg-code"), pgOutput = $("pg-output"), pgStatus = $("pg-status"),
+      pgRun = $("pg-run"), pgClear = $("pg-clear"), pgExampleBtn = $("pg-example");
+let lastExample = "", pyPromise = null, runId = 0;
+
+const CDN = "https://cdn.jsdelivr.net/pyodide/v0.26.2/full/";
+
+function getPyodide() {
+  if (!pyPromise) {
+    // первый запуск требует сети; если Python уже загружен — pyPromise есть и офлайн работает
+    if (!navigator.onLine) return Promise.reject(new Error("Нет сети — для загрузки Python нужен интернет"));
+    pyPromise = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = CDN + "pyodide.js";
+      s.onload = () => loadPyodide({ indexURL: CDN }).then(resolve, reject);
+      s.onerror = () => reject(new Error("Не удалось загрузить Pyodide — нужен интернет"));
+      document.head.appendChild(s);
+    });
+    pyPromise.catch(() => { pyPromise = null; });
+  }
+  return pyPromise;
+}
+
+const setStatus = (text, cls) => {
+  pgStatus.textContent = text;
+  pgStatus.className = "playground-status" + (cls ? " " + cls : "");
+};
+
+async function execute() {
+  if (pgRun.disabled) return;
+  const code = pgCode.value.trim();
+  if (!code) return;
+  const myRun = ++runId;
+  pgRun.disabled = true;
+  pgOutput.textContent = "";
+  pgOutput.className = "playground-output";
+  setStatus("⏳ Загрузка Python…", "running");
+  let py, dec;
+  // flush: иначе неполная строка (print(..., end="")) висит в буфере Python до следующего запуска
+  const flushOutput = () => {
+    if (!dec) return;
+    try { py.runPython("import sys; sys.stdout.flush(); sys.stderr.flush()"); } catch {}
+    pgOutput.textContent += dec.decode();
+  };
+  try {
+    py = await getPyodide();
+    if (myRun !== runId) return;
+    setStatus("⏳ Выполнение…", "running");
+    // write отдаёт байты UTF-8 как есть — сохраняются и \n, и print(..., end="")
+    dec = new TextDecoder();
+    const onOut = { write: buf => { pgOutput.textContent += dec.decode(buf, { stream: true }); return buf.length; } };
+    py.setStdout(onOut);
+    py.setStderr(onOut);
+    py.setStdin({ stdin: () => prompt("Ввод для input():") });
+    await py.runPythonAsync(code);
+    flushOutput();
+    if (!pgOutput.textContent) pgOutput.textContent = "(пусто)";
+    pgOutput.classList.add("success");
+    setStatus("✓ Готово", "success");
+  } catch (e) {
+    flushOutput();
+    pgOutput.textContent += String(e.message || e);
+    pgOutput.classList.add("error");
+    setStatus("✗ Ошибка", "error");
+  }
+  pgRun.disabled = false;
+  setTimeout(() => { if (myRun === runId) setStatus("", ""); }, 3000);
+}
+
+pgRun.addEventListener("click", execute);
+pgCode.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); execute(); }
+});
+
+pgClear.addEventListener("click", () => {
+  pgCode.value = "";
+  pgOutput.textContent = "";
+  pgOutput.className = "playground-output";
+  setStatus("", "");
+  pgCode.focus();
+});
+
+gridEl.addEventListener("click", async e => {
+  const favBtn = e.target.closest(".fav-btn");
+  if (favBtn) {
+    const key = favBtn.dataset.key;
+    if (favs.has(key)) favs.delete(key); else favs.add(key);
+    saveFavs();
+    favBtn.classList.toggle("faved", favs.has(key));
+    if (currentCat === "fav") render(searchInput.value, currentCat);
+    return;
+  }
+
+  const copyBtn = e.target.closest(".copy-btn");
+  if (copyBtn) {
+    const text = `${copyBtn.dataset.name}\n${copyBtn.dataset.syntax}`;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.style.cssText = "position:fixed;opacity:0";
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+    }
+    const icon = copyBtn.dataset.icon || (copyBtn.dataset.icon = copyBtn.innerHTML);
+    copyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+    copyBtn.classList.add("copied");
+    setTimeout(() => { copyBtn.innerHTML = icon; copyBtn.classList.remove("copied"); }, 1200);
+    return;
+  }
+
+  const loadBtn = e.target.closest(".pg-load-btn");
+  if (loadBtn) {
+    const example = data[+loadBtn.dataset.example].example;
+    pgCode.value = example;
+    pgExampleBtn.disabled = false;
+    lastExample = example;
+    pgCode.focus();
+    $("playground").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+});
+
+pgExampleBtn.addEventListener("click", () => {
+  if (!lastExample) return;
+  pgCode.value = lastExample;
+  pgCode.focus();
+});
+
+render();
+</script>
+</body>
+</html>
