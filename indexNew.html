@@ -45,7 +45,7 @@
   .filter-btn:hover, .filter-btn.active { background:var(--ink); color:var(--ink-on); }
   .filters .filter-btn:hover, .filters .filter-btn.active { border-color:var(--rule); }
   /* эмодзи в разметке/JS — в ч/б палитре */
-  #theme-toggle, .filter-btn, .playground-header h3, .pg-btn, .playground-status { filter:grayscale(1); }
+  #theme-toggle, .filter-btn, .pg-btn, .playground-status { filter:grayscale(1); }
   .container { max-width:1100px; margin:0 auto; padding:32px 24px 16px; }
   .count { font-family:var(--mono); font-size:12px; letter-spacing:.04em; text-transform:uppercase; color:var(--text); margin-bottom:12px; }
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:0; border-top:1px solid var(--rule); border-left:1px solid var(--rule); }
@@ -55,45 +55,46 @@
   .name-wrap { display:flex; align-items:center; gap:6px; min-width:0; }
   .card h2 { font-size:17px; font-weight:600; line-height:1.3; color:var(--text); font-family:var(--mono); overflow-wrap:anywhere; }
   .tag { font-family:var(--mono); font-size:11px; letter-spacing:.03em; text-transform:uppercase; padding:3px 6px; border-radius:0; background:transparent; color:var(--text-dim); border:1px solid var(--rule); white-space:nowrap; flex-shrink:0; }
-  .card p { font-size:14px; color:var(--text-soft); line-height:1.55; }
+  .card p { font-size:14px; color:var(--text-soft); line-height:1.55; margin-bottom:8px; }
   .syntax { background:var(--code-bg); border:1px solid var(--rule); padding:9px 12px; border-radius:0; font-family:var(--mono); font-size:12.5px; line-height:1.55; color:var(--code-text); white-space:pre-wrap; overflow-x:auto; }
   mark { background:var(--mark-bg); color:var(--mark-text); border-radius:0; padding:0 1px; }
-  .example-wrap { display:flex; align-items:flex-start; min-width:0; }
-  .example { background:var(--code-bg); border:1px solid var(--rule); border-radius:0; padding:12px 44px 12px 12px; font-family:var(--mono); font-size:12.5px; line-height:1.55; color:var(--code-text); white-space:pre; overflow-x:auto; min-height:42px; flex:1; min-width:0; }
+  /* обёртка = рамка блока кода во всю ширину карточки; кнопка — в отдельной строке сверху, вне скроллера */
+  .example-wrap { position:relative; display:flex; flex-direction:column; width:100%; box-sizing:border-box; min-width:0; background:var(--code-bg); border:1px solid var(--rule); border-radius:0; }
+  .example-head { display:flex; justify-content:flex-end; padding:6px 6px 0; }
+  .example { width:100%; box-sizing:border-box; background:transparent; border:0; border-radius:0; padding:6px 12px 10px; font-family:var(--mono); font-size:12.5px; line-height:1.55; color:var(--code-text); white-space:pre; overflow-x:auto; }
   .copy-btn, .pg-load-btn, .fav-btn { background:transparent; border:1px solid var(--rule); border-radius:0; padding:6px; color:var(--text-soft); cursor:pointer; transition:background .15s,color .15s,border-color .15s; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
   .copy-btn:hover, .copy-btn:focus-visible, .fav-btn:hover, .pg-load-btn:hover { background:var(--ink); color:var(--ink-on); border-color:var(--ink); outline:none; }
   .copy-btn.copied { background:var(--ink); color:var(--ink-on); border-color:var(--ink); }
   .fav-btn { font-size:13px; line-height:1; }
   .fav-btn.faved { background:var(--ink); color:var(--ink-on); border-color:var(--ink); }
-  /* в потоке, а не absolute: иначе текст прокручивается под кнопкой */
-  .pg-load-btn { margin-left:-1px; }
   .no-results { text-align:center; color:var(--text-dim); font-family:var(--mono); font-size:14px; padding:60px 0; grid-column:1/-1; border-right:1px solid var(--rule); border-bottom:1px solid var(--rule); }
-  .playground { max-width:1052px; margin:0 auto 40px; background:var(--panel); border:1px solid var(--rule); border-radius:0; overflow:hidden; }
-  .playground-header { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 20px; border-bottom:1px solid var(--rule); background:var(--panel); }
-  .playground-header h3 { font-family:var(--mono); font-size:13px; letter-spacing:.04em; text-transform:uppercase; color:var(--text); font-weight:600; }
-  .playground-actions { display:flex; gap:6px; }
+  .playground-actions { display:flex; gap:6px; align-items:center; }
   .pg-btn { background:transparent; border:1px solid var(--rule); border-radius:0; padding:8px 12px; color:var(--text); font-family:var(--mono); font-size:12px; letter-spacing:.02em; text-transform:uppercase; cursor:pointer; transition:background .15s,color .15s,border-color .15s,opacity .15s; display:flex; align-items:center; gap:6px; }
   .pg-btn:hover:not(:disabled) { background:var(--ink); border-color:var(--ink); color:var(--ink-on); }
   .pg-btn:disabled { opacity:.4; cursor:not-allowed; }
   .pg-btn.primary { background:var(--ink); border-color:var(--ink); color:var(--ink-on); }
   .pg-btn.primary:hover:not(:disabled) { opacity:.8; }
-  .playground-split { display:grid; grid-template-columns:1fr 1fr; min-height:300px; }
-  .pg-code { background:var(--code-bg); border:none; border-right:1px solid var(--rule); border-radius:0; padding:16px; font-family:var(--mono); font-size:13px; color:var(--code-text); line-height:1.6; resize:none; outline:none; }
+  .pg-code { background:var(--code-bg); border:0; border-bottom:1px solid var(--rule); border-radius:0; padding:12px 14px; font-family:var(--mono); font-size:13px; color:var(--code-text); line-height:1.6; resize:none; outline:none; height:150px; flex-shrink:0; width:100%; box-sizing:border-box; }
   .pg-code::placeholder { color:var(--text-dim); }
-  .playground-output { background:var(--panel); padding:16px; font-family:var(--mono); font-size:13px; color:var(--text-soft); overflow:auto; white-space:pre-wrap; word-break:break-word; }
+  .playground-output { flex:1; overflow:auto; padding:10px 14px; background:var(--code-bg); color:var(--code-text); font-family:var(--mono); font-size:12.5px; line-height:1.55; white-space:pre-wrap; word-break:break-word; }
+  .playground-output:empty::before { content:attr(data-hint); color:var(--text-dim); }
   .playground-status { padding:8px 20px; font-family:var(--mono); font-size:11px; letter-spacing:.04em; text-transform:uppercase; color:var(--text-dim); min-height:28px; }
   .playground-status:not(:empty) { border-top:1px solid var(--rule); }
   .playground-status.running { color:var(--text); }
   .playground-status.success { color:var(--text); font-weight:600; }
   .playground-status.error { background:var(--ink); color:var(--ink-on); }
-  @media (max-width:768px) {
-    .playground-split { grid-template-columns:1fr; }
-    .pg-code { border-right:none; border-bottom:1px solid var(--rule); }
-  }
   @media (max-width:480px) {
     header { padding:16px 24px; }
     #search { width:100%; flex:1 1 100%; }
   }
+  /* плавающий терминал: кнопка видна на всей странице */
+  .term-toggle { position:fixed; right:16px; bottom:16px; z-index:31; background:var(--panel); border:1px solid var(--rule); border-radius:0; padding:9px 12px; font-family:var(--mono); font-size:12px; letter-spacing:.04em; text-transform:uppercase; color:var(--text); cursor:pointer; transition:background .15s,color .15s,border-color .15s; }
+  .term-toggle:hover, .term-toggle:focus-visible { background:var(--ink); color:var(--ink-on); border-color:var(--ink); outline:none; }
+  .term-panel { position:fixed; right:16px; bottom:64px; z-index:30; width:min(560px,calc(100vw - 32px)); height:min(540px,80vh); display:flex; flex-direction:column; background:var(--panel); border:1px solid var(--rule); border-radius:0; }
+  .term-panel[hidden] { display:none; }
+  .term-head { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 14px; border-bottom:1px solid var(--rule); font-family:var(--mono); font-size:12px; letter-spacing:.04em; text-transform:uppercase; color:var(--text); }
+  .term-close { background:transparent; border:1px solid var(--rule); border-radius:0; padding:4px 8px; font-family:var(--mono); font-size:12px; color:var(--text-soft); cursor:pointer; }
+  .term-close:hover, .term-close:focus-visible { background:var(--ink); color:var(--ink-on); border-color:var(--ink); outline:none; }
 </style>
 </head>
 <body>
@@ -142,27 +143,26 @@
   <div class="grid" id="grid"></div>
 </div>
 
-<section class="playground" id="playground" aria-label="Playground">
-  <div class="playground-header">
-    <h3>🟦 Песочница</h3>
+<button id="term-toggle" class="term-toggle" type="button" title="Открыть терминал" aria-controls="term-panel" aria-expanded="false">&gt;_ Терминал</button>
+<div id="term-panel" class="term-panel" hidden aria-label="Терминал">
+  <div class="term-head">
+    <span id="term-title">Терминал</span>
     <div class="playground-actions">
-      <button id="pg-run" class="pg-btn primary" title="Запустить (Ctrl+Enter)">▶ Запустить</button>
-      <button id="pg-clear" class="pg-btn" title="Очистить">✕ Очистить</button>
-      <button id="pg-example" class="pg-btn" title="Загрузить последний пример" disabled>📋 Пример</button>
+      <button id="pg-run" class="pg-btn primary" type="button" title="Запустить (Ctrl+Enter)">▶ Запустить</button>
+      <button id="pg-clear" class="pg-btn" type="button" title="Очистить">✕ Очистить</button>
+      <button id="term-close" class="term-close" type="button" title="Закрыть">✕</button>
     </div>
   </div>
-  <div class="playground-split">
-    <textarea id="pg-code" class="pg-code" placeholder='print("Hello, world!")
+  <textarea id="pg-code" class="pg-code" placeholder='print("Hello, world!")
 x = [1, 2, 3]
 print(len(x))' spellcheck="false"></textarea>
-    <div class="playground-output" id="pg-output"></div>
-  </div>
+  <div class="playground-output" id="pg-output"></div>
   <div class="playground-status" id="pg-status"></div>
-</section>
+</div>
 
 <script>
 const data = [
-  { name: "print()", cat: "встроенные", desc: "Выводит текст или значение в консоль. Первая функция, которую изучают.", syntax: "print(value, ..., sep=' ', end='\\n')", example: 'print("Hello, world!")       # Hello, world!\nprint(1, 2, 3, sep="-")      # 1-2-3\nprint("No newline", end="")  # без \\n' },
+  { name: "print()", cat: "встроенные", desc: "Выводит текст или значение в консоль. Первая функция, которую изучают.", syntax: "print(value, ..., sep=' ', end='\\n')", example: 'print("Hello, world!")       # Hello, world!\nprint(1, 2, 3, sep="-")      # 1-2-3\nprint("No newline", end="")  # no newline' },
   { name: "len()", cat: "встроенные", desc: "Возвращает количество элементов в объекте: строке, списке, словаре и т. д.", syntax: "len(object)", example: 'len("hello")    # 5\nlen([1, 2, 3])  # 3\nlen({"a": 1})   # 1' },
   { name: "range()", cat: "встроенные", desc: "Генерирует последовательность чисел. Часто используется в цикле for.", syntax: "range(stop)  or  range(start, stop, step)", example: 'list(range(5))         # [0, 1, 2, 3, 4]\nlist(range(1, 6))      # [1, 2, 3, 4, 5]\nlist(range(0, 10, 2))  # [0, 2, 4, 6, 8]' },
   { name: "type()", cat: "встроенные", desc: "Возвращает тип объекта. Полезно при отладке, когда не знаешь, какие данные пришли.", syntax: "type(object)", example: "type(42)       # <class 'int'>\ntype(\"hello\")  # <class 'str'>\ntype([1,2,3])  # <class 'list'>" },
@@ -277,12 +277,14 @@ const UI = {
     noFavQuery: "В избранном ничего не найдено по запросу «{q}»",
     noResults: "Ничего не найдено по запросу «{q}»",
     copyTitle: "Скопировать имя и синтаксис", favTitle: "В избранное", loadTitle: "Открыть в Playground",
-    playground: "🟦 Песочница", run: "▶ Запустить", clear: "✕ Очистить", example: "📋 Пример",
+    run: "▶ Запустить", clear: "✕ Очистить",
     loading: "⏳ Загрузка Python…", running: "⏳ Выполнение…", done: "✓ Готово", error: "✗ Ошибка",
     empty: "(пусто)", prompt: "Ввод для input():",
     noNet: "Нет сети — для загрузки Python нужен интернет",
     loadFail: "Не удалось загрузить Pyodide — нужен интернет",
-    themeDark: "Тёмная тема", themeLight: "Светлая тема"
+    themeDark: "Тёмная тема", themeLight: "Светлая тема",
+    termTitle: "Терминал", termOpen: "Открыть терминал", termClose: "Закрыть",
+    termHint: "Python в браузере (Pyodide). Нажми ▶ или Ctrl+Enter, чтобы выполнить код."
   },
   en: {
     docTitle: "Python Reference", subtitle: "Reference", placeholder: "Search: len, print, range…",
@@ -292,12 +294,14 @@ const UI = {
     noFavQuery: "No favorites match “{q}”",
     noResults: "Nothing found for “{q}”",
     copyTitle: "Copy name and syntax", favTitle: "Add to favorites", loadTitle: "Open in Playground",
-    playground: "🟦 Playground", run: "▶ Run", clear: "✕ Clear", example: "📋 Example",
+    run: "▶ Run", clear: "✕ Clear",
     loading: "⏳ Loading Python…", running: "⏳ Running…", done: "✓ Done", error: "✗ Error",
     empty: "(empty)", prompt: "Input for input():",
     noNet: "No network — Python needs internet to load",
     loadFail: "Failed to load Pyodide — internet required",
-    themeDark: "Dark theme", themeLight: "Light theme"
+    themeDark: "Dark theme", themeLight: "Light theme",
+    termTitle: "Terminal", termOpen: "Open terminal", termClose: "Close",
+    termHint: "Python in the browser (Pyodide). Press ▶ or Ctrl+Enter to run the code."
   }
 };
 let lang = localStorage.getItem("lang") === "en" ? "en" : "ru";
@@ -451,10 +455,12 @@ function render(query = "", cat = "all") {
       <p>${highlight(descOf(item), q)}</p>
       <div class="syntax">${highlight(item.syntax, q)}</div>
       <div class="example-wrap">
+        <div class="example-head">
+          <button class="pg-load-btn" type="button" title="${t.loadTitle}" data-example="${idx}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+          </button>
+        </div>
         <div class="example">${escapeHtml(item.example)}</div>
-        <button class="pg-load-btn" type="button" title="${t.loadTitle}" data-example="${idx}">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-        </button>
       </div>
     </div>`).join("");
 }
@@ -486,8 +492,8 @@ document.querySelectorAll(".filter-btn[data-cat]").forEach(btn => {
 
 // ======= PLAYGROUND (Pyodide — настоящий CPython в браузере) =======
 const pgCode = $("pg-code"), pgOutput = $("pg-output"), pgStatus = $("pg-status"),
-      pgRun = $("pg-run"), pgClear = $("pg-clear"), pgExampleBtn = $("pg-example");
-let lastExample = "", pyPromise = null, runId = 0;
+      pgRun = $("pg-run"), pgClear = $("pg-clear");
+let pyPromise = null, runId = 0;
 
 const CDN = "https://cdn.jsdelivr.net/pyodide/v0.26.2/full/";
 
@@ -600,25 +606,30 @@ gridEl.addEventListener("click", async e => {
 
   const loadBtn = e.target.closest(".pg-load-btn");
   if (loadBtn) {
-    const example = data[+loadBtn.dataset.example].example;
-    pgCode.value = example;
-    pgExampleBtn.disabled = false;
-    lastExample = example;
+    pgCode.value = data[+loadBtn.dataset.example].example;
+    pgOutput.textContent = "";
+    pgOutput.className = "playground-output";
+    setStatus("", "");
+    termSwitch(true);
     pgCode.focus();
-    $("playground").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 });
 
-pgExampleBtn.addEventListener("click", () => {
-  if (!lastExample) return;
-  pgCode.value = lastExample;
-  pgCode.focus();
-});
+// ===== ТЕРМИНАЛ (плавающая панель с редактором и выводом, тот же Pyodide) =====
+const termToggle = $("term-toggle"), termPanel = $("term-panel"), termClose = $("term-close");
+
+function termSwitch(open) {
+  termPanel.hidden = !open;
+  termToggle.setAttribute("aria-expanded", String(open));
+  if (open) pgCode.focus();
+}
+termToggle.addEventListener("click", () => termSwitch(termPanel.hidden));
+termClose.addEventListener("click", () => termSwitch(false));
 
 // ===== ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКА =====
 const langBtn = $("lang-toggle");
 const h1Span = document.querySelector("header h1 span");
-const pgTitle = document.querySelector(".playground-header h3");
+const termTitleEl = $("term-title");
 function applyLang(l) {
   lang = l;
   localStorage.setItem("lang", l);
@@ -630,10 +641,15 @@ function applyLang(l) {
   document.querySelectorAll(".filter-btn[data-cat]").forEach(b => {
     b.textContent = t.cats[b.dataset.cat] || b.dataset.cat;
   });
-  pgTitle.textContent = t.playground;
   pgRun.textContent = t.run;
   pgClear.textContent = t.clear;
-  pgExampleBtn.textContent = t.example;
+  termTitleEl.textContent = t.termTitle;
+  termToggle.textContent = ">_ " + t.termTitle;
+  termToggle.title = t.termOpen;
+  termToggle.setAttribute("aria-label", t.termOpen);
+  termPanel.setAttribute("aria-label", t.termTitle);
+  termClose.title = t.termClose;
+  pgOutput.dataset.hint = t.termHint;
   langBtn.textContent = l === "en" ? "RU" : "EN";
   langBtn.title = l === "en" ? "Переключить на русский" : "Switch to English";
   applyTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
