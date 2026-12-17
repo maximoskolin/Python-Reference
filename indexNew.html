@@ -6,81 +6,92 @@
 <title>Python Справочник</title>
 <style>
   :root {
-    --bg:#0b0b0d; --panel:#151518; --border:#2a2a30; --text:#e8e8ec; --text-soft:#b4b4bd;
-    --text-dim:#7c7c88; --accent:#e8e8ec; --accent-text:#cfcfd8; --accent-on:#0b0b0d;
-    --code-bg:#0e0e11; --code-text:#d6d6de; --output:#7ee787; --mark-bg:#e8e8ec;
-    --mark-text:#0b0b0d; --hover-shadow:rgba(255,255,255,.10); --verdict:#6e6e7a;
-    --error:#ff7b72; --success:#7ee787;
+    --bg:#0a0a0a; --panel:#000; --rule:#333; --text:#fff; --text-soft:#cfcfcf;
+    --text-dim:#8a8a8a; --ink:#fff; --ink-on:#000;
+    --code-bg:#111; --code-text:#e8e8e8; --mark-bg:#fff; --mark-text:#000;
+    --mono:'JetBrains Mono','IBM Plex Mono',Consolas,'Cascadia Mono',monospace;
+    --sans:'Inter','Helvetica Neue',Helvetica,Arial,system-ui,sans-serif;
   }
   :root[data-theme="light"] {
-    --bg:#f4f4f6; --panel:#fff; --border:#dcdce2; --text:#16161a; --text-soft:#3d3d46;
-    --text-dim:#6b6b78; --accent:#16161a; --accent-text:#2a2a33; --accent-on:#fff;
-    --code-bg:#f0f0f3; --code-text:#1f1f26; --output:#1a7f37; --mark-bg:#ffe066;
-    --mark-text:#16161a; --hover-shadow:rgba(0,0,0,.14); --verdict:#6b6b78;
-    --error:#cf222e; --success:#1a7f37;
+    --bg:#efeeec; --panel:#fff; --rule:#d8d6d2; --text:#000; --text-soft:#1c1c1c;
+    --text-dim:#6f6f6f; --ink:#000; --ink-on:#fff;
+    --code-bg:#f4f3f1; --code-text:#000; --mark-bg:#000; --mark-text:#fff;
   }
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { background:var(--bg); color:var(--text); font-family:'Segoe UI',sans-serif; min-height:100vh; }
-  header { background:var(--panel); border-bottom:1px solid var(--border); padding:24px 32px; position:sticky; top:0; z-index:10; }
-  header h1 { font-size:22px; display:flex; align-items:center; gap:9px; color:var(--text); }
+  ::-webkit-scrollbar { width:4px; height:4px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:var(--text-dim); }
+  /* scrollbar-width в Chromium отключает ::-webkit-scrollbar, поэтому только Firefox */
+  @supports (-moz-appearance:none) { * { scrollbar-width:thin; scrollbar-color:var(--text-dim) transparent; } }
+  ::selection { background:var(--ink); color:var(--ink-on); }
+  body { background:var(--bg); color:var(--text); font-family:var(--sans); min-height:100vh; }
+  /* боковые отступы = колонка контента .container: max(24px, (100% - 1052px) / 2) */
+  header { background:var(--panel); border-bottom:1px solid var(--rule); padding:28px max(24px,calc((100% - 1052px)/2)) 24px; position:sticky; top:0; z-index:10; }
+  header h1 { font-size:clamp(30px,5.2vw,58px); font-weight:500; letter-spacing:-.04em; line-height:1; display:flex; align-items:center; gap:.24em; color:var(--text); }
   header h1 span { color:var(--text-dim); font-weight:400; }
-  .logo { width:26px; height:26px; flex-shrink:0; color:var(--text); }
-  .header-top { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
-  #theme-toggle { padding:6px 10px; font-size:15px; line-height:1; }
-  .search-wrap { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
-  #search { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px 16px; color:var(--text); font-size:15px; width:240px; flex:0 0 240px; outline:none; }
-  #search:focus { border-color:var(--accent); }
+  .logo { width:.82em; height:.82em; flex-shrink:0; color:var(--text); }
+  .header-top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:20px; }
+  .header-actions { display:flex; gap:6px; flex-shrink:0; }
+  #theme-toggle { padding:7px 10px; font-size:14px; line-height:1; }
+  #lang-toggle { padding:7px 12px; font-size:12px; line-height:1; letter-spacing:.04em; }
+  .search-wrap { display:flex; gap:10px; align-items:flex-start; flex-wrap:wrap; }
+  #search { background:var(--panel); border:1px solid var(--rule); border-radius:0; padding:11px 14px; color:var(--text); font-family:var(--mono); font-size:14px; width:260px; flex:0 0 260px; outline:none; }
+  #search:focus { border-color:var(--ink); }
   #search::placeholder { color:var(--text-dim); }
-  .filters { display:flex; gap:8px; flex-wrap:wrap; }
-  .filter-btn { background:var(--panel); border:1px solid var(--border); border-radius:20px; padding:6px 14px; color:var(--text-dim); font-size:13px; cursor:pointer; transition:all .2s; display:inline-flex; align-items:center; }
-  .filter-btn:hover, .filter-btn.active { background:var(--accent); border-color:var(--accent); color:var(--accent-on); }
+  .filters { flex:1 1 100%; display:flex; flex-wrap:wrap; gap:0; border-top:1px solid var(--rule); border-left:1px solid var(--rule); }
+  .filter-btn { background:transparent; border:1px solid var(--rule); border-radius:0; padding:8px 12px; color:var(--text-soft); font-family:var(--mono); font-size:12px; letter-spacing:.02em; text-transform:uppercase; cursor:pointer; transition:background .15s,color .15s,border-color .15s; display:inline-flex; align-items:center; }
+  /* ячейки общей таблицы: растягиваются на ряд, ряды ровно во всю ширину колонки */
+  .filters .filter-btn { flex:1 1 auto; justify-content:center; border:0; border-right:1px solid var(--rule); border-bottom:1px solid var(--rule); padding:9px 10px; }
+  .filter-btn:hover, .filter-btn.active { background:var(--ink); color:var(--ink-on); }
+  .filters .filter-btn:hover, .filters .filter-btn.active { border-color:var(--rule); }
+  /* эмодзи в разметке/JS — в ч/б палитре */
+  #theme-toggle, .filter-btn, .playground-header h3, .pg-btn, .playground-status { filter:grayscale(1); }
   .container { max-width:1100px; margin:0 auto; padding:32px 24px 16px; }
-  .count { color:var(--verdict); font-size:13px; margin-bottom:20px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:16px; }
-  .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:20px; transition:border-color .2s,transform .2s,box-shadow .2s; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:subgrid; grid-row:span 4; }
-  .card:hover { border-color:var(--accent); transform:translateY(-2px); box-shadow:0 6px 18px var(--hover-shadow); }
+  .count { font-family:var(--mono); font-size:12px; letter-spacing:.04em; text-transform:uppercase; color:var(--text); margin-bottom:12px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:0; border-top:1px solid var(--rule); border-left:1px solid var(--rule); }
+  .card { background:var(--panel); border-right:1px solid var(--rule); border-bottom:1px solid var(--rule); padding:20px; transition:background .15s; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:subgrid; grid-row:span 4; }
+  .card:hover h2 { text-decoration:underline; }
   .card-top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
-  .name-wrap { display:flex; align-items:center; gap:8px; min-width:0; }
-  .card h2 { font-size:17px; color:var(--accent); font-family:Consolas,monospace; overflow-wrap:anywhere; }
-  .tag { font-size:11px; padding:3px 8px; border-radius:10px; background:var(--bg); color:var(--text-dim); border:1px solid var(--border); white-space:nowrap; flex-shrink:0; }
-  .card p { font-size:14px; color:var(--text-soft); line-height:1.6; }
-  .syntax { background:var(--bg); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-family:Consolas,monospace; font-size:13px; color:var(--accent-text); white-space:pre-wrap; overflow-x:auto; }
-  mark { background:var(--mark-bg); color:var(--mark-text); border-radius:3px; padding:0 1px; }
-  .example-wrap { position:relative; display:flex; }
-  .example { background:var(--code-bg); border-radius:6px; padding:10px 40px 10px 12px; font-family:Consolas,monospace; font-size:13px; color:var(--code-text); white-space:pre; overflow-x:auto; min-height:42px; flex:1; min-width:0; }
-  .copy-btn, .pg-load-btn, .fav-btn { background:transparent; border:1px solid var(--border); border-radius:6px; padding:6px; color:var(--text-dim); cursor:pointer; opacity:.5; transition:all .15s; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-  .copy-btn:hover, .copy-btn:focus-visible, .fav-btn:hover { opacity:1; color:var(--text); border-color:var(--accent); background:var(--bg); outline:none; }
-  .copy-btn.copied { opacity:1; color:var(--output); border-color:var(--output); }
-  .fav-btn { font-size:14px; line-height:1; }
-  .fav-btn.faved { opacity:1; color:var(--mark-bg); border-color:var(--mark-bg); }
-  .pg-load-btn { position:absolute; top:8px; right:8px; }
-  .pg-load-btn:hover { opacity:1; color:var(--accent); border-color:var(--accent); background:var(--bg); }
-  .no-results { text-align:center; color:var(--text-dim); font-size:16px; padding:60px 0; grid-column:1/-1; }
-  .playground { max-width:1052px; margin:0 auto 40px; background:var(--panel); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
-  .playground-header { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:16px 20px; border-bottom:1px solid var(--border); background:var(--bg); }
-  .playground-header h3 { font-size:15px; color:var(--accent); font-weight:600; }
-  .playground-actions { display:flex; gap:8px; }
-  .pg-btn { background:var(--panel); border:1px solid var(--border); border-radius:6px; padding:8px 14px; color:var(--text); font-size:13px; cursor:pointer; transition:all .15s; display:flex; align-items:center; gap:6px; }
-  .pg-btn:hover:not(:disabled) { border-color:var(--accent); color:var(--accent); }
+  .name-wrap { display:flex; align-items:center; gap:6px; min-width:0; }
+  .card h2 { font-size:17px; font-weight:600; line-height:1.3; color:var(--text); font-family:var(--mono); overflow-wrap:anywhere; }
+  .tag { font-family:var(--mono); font-size:11px; letter-spacing:.03em; text-transform:uppercase; padding:3px 6px; border-radius:0; background:transparent; color:var(--text-dim); border:1px solid var(--rule); white-space:nowrap; flex-shrink:0; }
+  .card p { font-size:14px; color:var(--text-soft); line-height:1.55; }
+  .syntax { background:var(--code-bg); border:1px solid var(--rule); padding:9px 12px; border-radius:0; font-family:var(--mono); font-size:12.5px; line-height:1.55; color:var(--code-text); white-space:pre-wrap; overflow-x:auto; }
+  mark { background:var(--mark-bg); color:var(--mark-text); border-radius:0; padding:0 1px; }
+  .example-wrap { display:flex; align-items:flex-start; min-width:0; }
+  .example { background:var(--code-bg); border:1px solid var(--rule); border-radius:0; padding:12px 44px 12px 12px; font-family:var(--mono); font-size:12.5px; line-height:1.55; color:var(--code-text); white-space:pre; overflow-x:auto; min-height:42px; flex:1; min-width:0; }
+  .copy-btn, .pg-load-btn, .fav-btn { background:transparent; border:1px solid var(--rule); border-radius:0; padding:6px; color:var(--text-soft); cursor:pointer; transition:background .15s,color .15s,border-color .15s; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .copy-btn:hover, .copy-btn:focus-visible, .fav-btn:hover, .pg-load-btn:hover { background:var(--ink); color:var(--ink-on); border-color:var(--ink); outline:none; }
+  .copy-btn.copied { background:var(--ink); color:var(--ink-on); border-color:var(--ink); }
+  .fav-btn { font-size:13px; line-height:1; }
+  .fav-btn.faved { background:var(--ink); color:var(--ink-on); border-color:var(--ink); }
+  /* в потоке, а не absolute: иначе текст прокручивается под кнопкой */
+  .pg-load-btn { margin-left:-1px; }
+  .no-results { text-align:center; color:var(--text-dim); font-family:var(--mono); font-size:14px; padding:60px 0; grid-column:1/-1; border-right:1px solid var(--rule); border-bottom:1px solid var(--rule); }
+  .playground { max-width:1052px; margin:0 auto 40px; background:var(--panel); border:1px solid var(--rule); border-radius:0; overflow:hidden; }
+  .playground-header { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 20px; border-bottom:1px solid var(--rule); background:var(--panel); }
+  .playground-header h3 { font-family:var(--mono); font-size:13px; letter-spacing:.04em; text-transform:uppercase; color:var(--text); font-weight:600; }
+  .playground-actions { display:flex; gap:6px; }
+  .pg-btn { background:transparent; border:1px solid var(--rule); border-radius:0; padding:8px 12px; color:var(--text); font-family:var(--mono); font-size:12px; letter-spacing:.02em; text-transform:uppercase; cursor:pointer; transition:background .15s,color .15s,border-color .15s,opacity .15s; display:flex; align-items:center; gap:6px; }
+  .pg-btn:hover:not(:disabled) { background:var(--ink); border-color:var(--ink); color:var(--ink-on); }
   .pg-btn:disabled { opacity:.4; cursor:not-allowed; }
-  .pg-btn.primary { background:var(--accent); border-color:var(--accent); color:var(--accent-on); }
-  .pg-btn.primary:hover:not(:disabled) { filter:brightness(1.1); }
+  .pg-btn.primary { background:var(--ink); border-color:var(--ink); color:var(--ink-on); }
+  .pg-btn.primary:hover:not(:disabled) { opacity:.8; }
   .playground-split { display:grid; grid-template-columns:1fr 1fr; min-height:300px; }
-  .pg-code { background:var(--code-bg); border:none; border-right:1px solid var(--border); padding:16px; font-family:Consolas,monospace; font-size:14px; color:var(--code-text); line-height:1.6; resize:none; outline:none; }
-  .pg-code::placeholder { color:var(--text-dim); opacity:.5; }
-  .playground-output { background:var(--bg); padding:16px; font-family:Consolas,monospace; font-size:13px; color:var(--text-soft); overflow:auto; white-space:pre-wrap; word-break:break-word; }
-  .playground-output.success { color:var(--success); }
-  .playground-output.error { color:var(--error); }
-  .playground-status { padding:8px 20px; font-size:12px; color:var(--text-dim); min-height:28px; }
-  .playground-status.running { color:var(--accent); }
-  .playground-status.success { color:var(--success); }
-  .playground-status.error { color:var(--error); }
+  .pg-code { background:var(--code-bg); border:none; border-right:1px solid var(--rule); border-radius:0; padding:16px; font-family:var(--mono); font-size:13px; color:var(--code-text); line-height:1.6; resize:none; outline:none; }
+  .pg-code::placeholder { color:var(--text-dim); }
+  .playground-output { background:var(--panel); padding:16px; font-family:var(--mono); font-size:13px; color:var(--text-soft); overflow:auto; white-space:pre-wrap; word-break:break-word; }
+  .playground-status { padding:8px 20px; font-family:var(--mono); font-size:11px; letter-spacing:.04em; text-transform:uppercase; color:var(--text-dim); min-height:28px; }
+  .playground-status:not(:empty) { border-top:1px solid var(--rule); }
+  .playground-status.running { color:var(--text); }
+  .playground-status.success { color:var(--text); font-weight:600; }
+  .playground-status.error { background:var(--ink); color:var(--ink-on); }
   @media (max-width:768px) {
     .playground-split { grid-template-columns:1fr; }
-    .pg-code { border-right:none; border-bottom:1px solid var(--border); }
+    .pg-code { border-right:none; border-bottom:1px solid var(--rule); }
   }
   @media (max-width:480px) {
-    header { padding:16px; }
+    header { padding:16px 24px; }
     #search { width:100%; flex:1 1 100%; }
   }
 </style>
@@ -91,14 +102,20 @@
   <div class="header-top">
     <h1>
       <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
-        <path fill="currentColor" d="M8 10A6 6 0 0 1 14 4H26A6 6 0 0 1 32 10V12A6 6 0 0 1 26 18V14H20V20A6 6 0 0 1 14 26A6 6 0 0 1 8 20Z"/>
-        <path fill="currentColor" d="M40 38A6 6 0 0 1 34 44H22A6 6 0 0 1 16 38V36A6 6 0 0 1 22 30V34H28V28A6 6 0 0 1 34 22A6 6 0 0 1 40 28Z"/>
-        <circle fill="currentColor" cx="17" cy="10" r="2.2"/>
-        <circle fill="currentColor" cx="31" cy="38" r="2.2"/>
+        <defs>
+          <path id="logo-snake" fill="currentColor" fill-rule="evenodd" d="M24 3C16.5 3 12 5.5 12 9.5V15h12v3H8.5C4 18 2 21 2 26s2 8 6.5 8h5V28.5c0-4.5 2.5-7 7-7H32c3 0 5-2 5-5v-7C37 5.5 32 3 24 3Zm-5 3.5a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6Z"/>
+        </defs>
+        <g transform="translate(24 23.5) scale(.9) translate(-24 -23.5)">
+          <use href="#logo-snake"/>
+          <use href="#logo-snake" transform="rotate(180 24 23.5) translate(-4 -2)"/>
+        </g>
       </svg>
       Python <span>Справочник</span>
     </h1>
-    <button id="theme-toggle" class="filter-btn" type="button" title="Сменить тему">☀️</button>
+    <div class="header-actions">
+      <button id="lang-toggle" class="filter-btn" type="button" title="Switch to English">EN</button>
+      <button id="theme-toggle" class="filter-btn" type="button" title="Сменить тему">☀️</button>
+    </div>
   </div>
   <div class="search-wrap">
     <input type="text" id="search" placeholder="Поиск: len, print, range…">
@@ -250,13 +267,127 @@ try { favs = new Set(JSON.parse(localStorage.getItem("favs") || "[]").filter(x =
 catch { favs = new Set(); }
 const saveFavs = () => localStorage.setItem("favs", JSON.stringify([...favs]));
 
+// ===== ЯЗЫК (RU / EN) =====
+const UI = {
+  ru: {
+    docTitle: "Python Справочник", subtitle: "Справочник", placeholder: "Поиск: len, print, range…",
+    cats: { all: "Все", fav: "⭐ Избранное", строки: "Строки", списки: "Списки", словари: "Словари", встроенные: "Встроенные", математика: "Математика", операции: "Операции", файлы: "Файлы", исключения: "Исключения", модули: "Модули", ооп: "ООП", синтаксис: "Синтаксис" },
+    count: (n, total) => `Найдено: ${n} из ${total}`,
+    noFav: "В избранном пусто. Нажми ★ на карточках, чтобы добавить сюда.",
+    noFavQuery: "В избранном ничего не найдено по запросу «{q}»",
+    noResults: "Ничего не найдено по запросу «{q}»",
+    copyTitle: "Скопировать имя и синтаксис", favTitle: "В избранное", loadTitle: "Открыть в Playground",
+    playground: "🟦 Песочница", run: "▶ Запустить", clear: "✕ Очистить", example: "📋 Пример",
+    loading: "⏳ Загрузка Python…", running: "⏳ Выполнение…", done: "✓ Готово", error: "✗ Ошибка",
+    empty: "(пусто)", prompt: "Ввод для input():",
+    noNet: "Нет сети — для загрузки Python нужен интернет",
+    loadFail: "Не удалось загрузить Pyodide — нужен интернет",
+    themeDark: "Тёмная тема", themeLight: "Светлая тема"
+  },
+  en: {
+    docTitle: "Python Reference", subtitle: "Reference", placeholder: "Search: len, print, range…",
+    cats: { all: "All", fav: "⭐ Favorites", строки: "Strings", списки: "Lists", словари: "Dicts", встроенные: "Built-ins", математика: "Math", операции: "Operators", файлы: "Files", исключения: "Exceptions", модули: "Modules", ооп: "OOP", синтаксис: "Syntax" },
+    count: (n, total) => `Found: ${n} of ${total}`,
+    noFav: "No favorites yet. Click ★ on cards to add them here.",
+    noFavQuery: "No favorites match “{q}”",
+    noResults: "Nothing found for “{q}”",
+    copyTitle: "Copy name and syntax", favTitle: "Add to favorites", loadTitle: "Open in Playground",
+    playground: "🟦 Playground", run: "▶ Run", clear: "✕ Clear", example: "📋 Example",
+    loading: "⏳ Loading Python…", running: "⏳ Running…", done: "✓ Done", error: "✗ Error",
+    empty: "(empty)", prompt: "Input for input():",
+    noNet: "No network — Python needs internet to load",
+    loadFail: "Failed to load Pyodide — internet required",
+    themeDark: "Dark theme", themeLight: "Light theme"
+  }
+};
+let lang = localStorage.getItem("lang") === "en" ? "en" : "ru";
+const ui = () => UI[lang];
+const nameEn = { "f-строки": "f-strings" };
+const descEn = {
+  "print()": "Prints text or a value to the console. The first function everyone learns.",
+  "len()": "Returns the number of items in an object: a string, list, dict, etc.",
+  "range()": "Generates a sequence of numbers. Commonly used in a for loop.",
+  "type()": "Returns the type of an object. Handy for debugging when you don't know what data you got.",
+  "int()": "Converts a string or float to an integer.",
+  "str()": "Converts any object to a string.",
+  "input()": "Reads a line typed by the user. Always returns a string.",
+  "sorted()": "Returns a new sorted list. Leaves the original list unchanged.",
+  "enumerate()": "Adds a counter to an iterable. Useful when you need the index inside a loop.",
+  "zip()": "Pairs items from several iterables. Stops at the shortest one.",
+  ".upper()": "Returns a copy of the string in uppercase.",
+  ".lower()": "Returns a copy of the string in lowercase.",
+  ".strip()": "Removes whitespace (or the given characters) from both ends of the string.",
+  ".split()": "Splits the string into a list by a separator. Whitespace by default.",
+  ".join()": "Joins list items into a string with the separator.",
+  ".replace()": "Replaces every occurrence of a substring with another string.",
+  ".format()": "Substitutes values into the string via curly braces {}.",
+  ".append()": "Adds an item to the end of the list. Modifies the list in place.",
+  ".pop()": "Removes and returns the item at an index. The last one by default.",
+  ".extend()": "Adds all items of another iterable to the end. Unlike append, does not create a nested list.",
+  ".remove()": "Removes the first occurrence of a value. Raises an error if it is missing.",
+  ".sort()": "Sorts the list in place. Unlike sorted() it does not create a new list.",
+  ".get()": "Returns the value for a key. Missing key gives None or the default (no error).",
+  ".keys()": "Returns all keys of the dictionary.",
+  ".values()": "Returns all values of the dictionary.",
+  ".items()": "Returns (key, value) pairs. Convenient for iterating over a dictionary.",
+  "abs()": "Returns the absolute value of a number.",
+  "round()": "Rounds a number to the given number of decimal places.",
+  "max()": "Returns the largest item from arguments or an iterable.",
+  "min()": "Returns the smallest item from arguments or an iterable.",
+  "sum()": "Sums all items of an iterable.",
+  "open()": "Opens a file and returns a file object. Always use the with statement — the file closes automatically.",
+  ".read()": "Reads the whole file and returns a string.",
+  ".readline()": "Reads one line from the file. Each call moves to the next one.",
+  ".readlines()": "Reads all lines of the file and returns a list of strings.",
+  ".write()": "Writes a string to the file. Mode «w» overwrites, «a» appends to the end.",
+  "try / except": "Catches errors so the program doesn't crash. Code in try runs; on error execution jumps to except.",
+  "try / except / finally": "finally always runs — with or without an error. Used to close files and connections.",
+  "raise": "Raises an exception explicitly. Used when the data is invalid.",
+  "Exception": "The base class of all exceptions. Used to catch any error.",
+  "os.path": "Works with file and folder paths. Cross-platform.",
+  "datetime": "Working with dates and times.",
+  "random": "Generates random numbers and picks random items.",
+  "json": "Reading and writing JSON — the standard data exchange format.",
+  "math": "Math functions: roots, powers, trigonometry, constants.",
+  "class": "Creates a new data type — a template for objects with shared attributes and methods.",
+  "__init__()": "Class constructor — called automatically when an object is created. Initial attributes are set here.",
+  "inheritance": "A child class inherits methods and attributes from its parent. Helps avoid duplicating code.",
+  "__str__()": "Defines how the object looks when printed. Without it print shows a memory address.",
+  "@property": "Turns a method into an attribute — accessed without parentheses. Used for computed fields.",
+  "+ - * /": "Basic arithmetic: addition, subtraction, multiplication, division. Division always returns a float.",
+  "//": "Floor division — divides and rounds down to a whole number.",
+  "%": "Remainder of division. Used to check divisibility and cyclic steps.",
+  "**": "Exponentiation. a ** b raises a to the power b.",
+  "== != < >": "Comparison operators. Always return True or False.",
+  "and / or / not": "Logical operators: and — both are true, or — at least one is true, not — negation.",
+  "+= -= *=": "Augmented assignment — shorthand for an arithmetic operation on the same variable.",
+  "if / elif / else": "Conditional check. if — when true, elif — when the previous condition was false and this one is true, else — in all other cases. Indentation is required.",
+  "while": "Loops while the condition is true. Remember to change the condition inside — otherwise it loops forever.",
+  "for": "Loops over any sequence: list, string, range, dict.",
+  "break / continue": "break — exits the loop immediately. continue — skips the current step and moves to the next.",
+  "isinstance()": "Checks whether an object is of the given type. Safer than type() — it respects inheritance.",
+  "any() / all()": "any — True if at least one item is true. all — True if every item is true.",
+  "map() / filter()": "map applies a function to every item; filter keeps only items for which the function returned True.",
+  "f-строки": "Formatted string literals — the modern way to insert values into a string. f\"...\" with curly braces.",
+  ".find()": "Returns the index of a substring. Returns -1 if not found (unlike .index() it does not raise).",
+  ".count()": "Counts how many times a substring occurs in the string.",
+  ".startswith() / .endswith()": "Checks whether the string starts with a prefix or ends with a suffix.",
+  ".isdigit() / .isalpha()": "Checks whether the string contains only digits or only letters.",
+  ".insert()": "Inserts an item at the given index, shifting the rest to the right.",
+  ".index()": "Returns the index of the first occurrence. Raises ValueError if not found.",
+  ".reverse()": "Reverses the order of items in the list in place.",
+  "list comprehension": "A compact way to build a list from an iterable. Replaces a loop with append.",
+  ".update()": "Adds or updates keys from another dictionary.",
+  ".pop() (словарь)": "Removes a key and returns its value. If the key is missing — an error or the default value."
+};
+
 // ===== ТЕМА =====
 const themeBtn = $("theme-toggle");
 function applyTheme(t) {
   document.documentElement.dataset.theme = t;
   localStorage.setItem("theme", t);
   themeBtn.textContent = t === "light" ? "🌙" : "☀️";
-  themeBtn.title = t === "light" ? "Тёмная тема" : "Светлая тема";
+  themeBtn.title = t === "light" ? ui().themeDark : ui().themeLight;
 }
 applyTheme(localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
 themeBtn.addEventListener("click", () =>
@@ -274,7 +405,10 @@ function highlight(text, query) {
 }
 
 function render(query = "", cat = "all") {
+  const t = ui();
   const q = query.trim(), needle = q.toLowerCase();
+  const descOf = item => (lang === "en" && descEn[item.name]) || item.desc;
+  const nameOf = item => (lang === "en" && nameEn[item.name]) || item.name;
 
   const filtered = data
     .map((item, idx) => ({ item, idx }))
@@ -284,20 +418,20 @@ function render(query = "", cat = "all") {
         cat === "fav" ? favs.has(item.name) :
         item.cat === cat;
       const matchQuery = !needle ||
-        item.name.toLowerCase().includes(needle) ||
-        item.desc.toLowerCase().includes(needle) ||
+        nameOf(item).toLowerCase().includes(needle) ||
+        descOf(item).toLowerCase().includes(needle) ||
         item.syntax.toLowerCase().includes(needle) ||
         item.example.toLowerCase().includes(needle);
       return matchCat && matchQuery;
     });
 
-  countEl.textContent = `Найдено: ${filtered.length} из ${data.length}`;
+  countEl.textContent = t.count(filtered.length, data.length);
 
   if (!filtered.length) {
     let msg;
-    if (cat === "fav" && !q) msg = "В избранном пусто. Нажми ★ на карточках, чтобы добавить сюда.";
-    else if (cat === "fav") msg = `В избранном ничего не найдено по запросу «${escapeHtml(q)}»`;
-    else msg = `Ничего не найдено по запросу «${escapeHtml(q)}»`;
+    if (cat === "fav" && !q) msg = t.noFav;
+    else if (cat === "fav") msg = t.noFavQuery.replace("{q}", escapeHtml(q));
+    else msg = t.noResults.replace("{q}", escapeHtml(q));
     gridEl.innerHTML = `<div class="no-results">${msg}</div>`;
     return;
   }
@@ -306,19 +440,19 @@ function render(query = "", cat = "all") {
     <div class="card">
       <div class="card-top">
         <div class="name-wrap">
-          <h2>${highlight(item.name, q)}</h2>
-          <button class="copy-btn" type="button" title="Скопировать имя и синтаксис" data-name="${escapeHtml(item.name)}" data-syntax="${escapeHtml(item.syntax)}">
+          <h2>${highlight(nameOf(item), q)}</h2>
+          <button class="copy-btn" type="button" title="${t.copyTitle}" data-name="${escapeHtml(nameOf(item))}" data-syntax="${escapeHtml(item.syntax)}">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
           </button>
-          <button class="fav-btn ${favs.has(item.name) ? "faved" : ""}" type="button" title="В избранное" data-key="${escapeHtml(item.name)}">★</button>
+          <button class="fav-btn ${favs.has(item.name) ? "faved" : ""}" type="button" title="${t.favTitle}" data-key="${escapeHtml(item.name)}">★</button>
         </div>
-        <span class="tag">${escapeHtml(item.cat)}</span>
+        <span class="tag">${escapeHtml(t.cats[item.cat] || item.cat)}</span>
       </div>
-      <p>${highlight(item.desc, q)}</p>
+      <p>${highlight(descOf(item), q)}</p>
       <div class="syntax">${highlight(item.syntax, q)}</div>
       <div class="example-wrap">
         <div class="example">${escapeHtml(item.example)}</div>
-        <button class="pg-load-btn" type="button" title="Открыть в Playground" data-example="${idx}">
+        <button class="pg-load-btn" type="button" title="${t.loadTitle}" data-example="${idx}">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
         </button>
       </div>
@@ -360,12 +494,12 @@ const CDN = "https://cdn.jsdelivr.net/pyodide/v0.26.2/full/";
 function getPyodide() {
   if (!pyPromise) {
     // первый запуск требует сети; если Python уже загружен — pyPromise есть и офлайн работает
-    if (!navigator.onLine) return Promise.reject(new Error("Нет сети — для загрузки Python нужен интернет"));
+    if (!navigator.onLine) return Promise.reject(new Error(ui().noNet));
     pyPromise = new Promise((resolve, reject) => {
       const s = document.createElement("script");
       s.src = CDN + "pyodide.js";
       s.onload = () => loadPyodide({ indexURL: CDN }).then(resolve, reject);
-      s.onerror = () => reject(new Error("Не удалось загрузить Pyodide — нужен интернет"));
+      s.onerror = () => reject(new Error(ui().loadFail));
       document.head.appendChild(s);
     });
     pyPromise.catch(() => { pyPromise = null; });
@@ -386,7 +520,7 @@ async function execute() {
   pgRun.disabled = true;
   pgOutput.textContent = "";
   pgOutput.className = "playground-output";
-  setStatus("⏳ Загрузка Python…", "running");
+  setStatus(ui().loading, "running");
   let py, dec;
   // flush: иначе неполная строка (print(..., end="")) висит в буфере Python до следующего запуска
   const flushOutput = () => {
@@ -397,23 +531,23 @@ async function execute() {
   try {
     py = await getPyodide();
     if (myRun !== runId) return;
-    setStatus("⏳ Выполнение…", "running");
+    setStatus(ui().running, "running");
     // write отдаёт байты UTF-8 как есть — сохраняются и \n, и print(..., end="")
     dec = new TextDecoder();
     const onOut = { write: buf => { pgOutput.textContent += dec.decode(buf, { stream: true }); return buf.length; } };
     py.setStdout(onOut);
     py.setStderr(onOut);
-    py.setStdin({ stdin: () => prompt("Ввод для input():") });
+    py.setStdin({ stdin: () => prompt(ui().prompt) });
     await py.runPythonAsync(code);
     flushOutput();
-    if (!pgOutput.textContent) pgOutput.textContent = "(пусто)";
+    if (!pgOutput.textContent) pgOutput.textContent = ui().empty;
     pgOutput.classList.add("success");
-    setStatus("✓ Готово", "success");
+    setStatus(ui().done, "success");
   } catch (e) {
     flushOutput();
     pgOutput.textContent += String(e.message || e);
     pgOutput.classList.add("error");
-    setStatus("✗ Ошибка", "error");
+    setStatus(ui().error, "error");
   }
   pgRun.disabled = false;
   setTimeout(() => { if (myRun === runId) setStatus("", ""); }, 3000);
@@ -481,7 +615,32 @@ pgExampleBtn.addEventListener("click", () => {
   pgCode.focus();
 });
 
-render();
+// ===== ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКА =====
+const langBtn = $("lang-toggle");
+const h1Span = document.querySelector("header h1 span");
+const pgTitle = document.querySelector(".playground-header h3");
+function applyLang(l) {
+  lang = l;
+  localStorage.setItem("lang", l);
+  const t = ui();
+  document.documentElement.lang = l;
+  document.title = t.docTitle;
+  h1Span.textContent = t.subtitle;
+  searchInput.placeholder = t.placeholder;
+  document.querySelectorAll(".filter-btn[data-cat]").forEach(b => {
+    b.textContent = t.cats[b.dataset.cat] || b.dataset.cat;
+  });
+  pgTitle.textContent = t.playground;
+  pgRun.textContent = t.run;
+  pgClear.textContent = t.clear;
+  pgExampleBtn.textContent = t.example;
+  langBtn.textContent = l === "en" ? "RU" : "EN";
+  langBtn.title = l === "en" ? "Переключить на русский" : "Switch to English";
+  applyTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
+  render(searchInput.value, currentCat);
+}
+langBtn.addEventListener("click", () => applyLang(lang === "en" ? "ru" : "en"));
+applyLang(lang);
 </script>
 </body>
 </html>
