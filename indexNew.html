@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Python Справочник</title>
-<meta name="description" content="Минималистичный черно-белый справочник по Python: 75 функций и методов с примерами кода и встроенным терминалом Pyodide.">
+<meta name="description" content="Минималистичный чёрно-белый справочник по Python: 75 функций и методов с примерами кода и встроенным терминалом Pyodide.">
 <style>
   :root {
     --bg:#0a0a0a; --panel:#000; --rule:#333; --text:#fff; --text-soft:#cfcfcf;
@@ -72,7 +72,8 @@
   .card h2 { font-size:17px; font-weight:600; line-height:1.3; color:var(--text); font-family:var(--mono); overflow-wrap:anywhere; }
   .tag { font-family:var(--mono); font-size:11px; letter-spacing:.03em; text-transform:uppercase; padding:3px 6px; border-radius:0; background:transparent; color:var(--text-dim); border:1px solid var(--rule); white-space:nowrap; flex-shrink:0; }
   .card p { font-size:14px; color:var(--text-soft); line-height:1.55; margin-bottom:8px; }
-  .syntax { background:var(--code-bg); border:1px solid var(--rule); padding:9px 12px; border-radius:0; font-family:var(--mono); font-size:12.5px; line-height:1.55; color:var(--code-text); white-space:pre-wrap; overflow-x:auto; }
+  /* border-bottom:0 — .syntax и .example-wrap идут вплотную, их рамки не должны складываться в линию 2px */
+  .syntax { background:var(--code-bg); border:1px solid var(--rule); border-bottom:0; padding:9px 12px; border-radius:0; font-family:var(--mono); font-size:12.5px; line-height:1.55; color:var(--code-text); white-space:pre-wrap; overflow-x:auto; }
   mark { background:var(--mark-bg); color:var(--mark-text); border-radius:0; padding:0 1px; }
   /* обёртка = рамка блока кода во всю ширину карточки; кнопка — в отдельной строке сверху, вне скроллера */
   .example-wrap { position:relative; display:flex; flex-direction:column; width:100%; box-sizing:border-box; min-width:0; background:var(--code-bg); border:1px solid var(--rule); border-radius:0; }
@@ -353,7 +354,7 @@ const UI = {
 };
 let lang = localStorage.getItem("lang") === "en" ? "en" : "ru";
 const ui = () => UI[lang];
-const nameEn = { "f-строки": "f-strings" };
+const nameEn = { "f-строки": "f-strings", ".pop() (словарь)": ".pop() (dict)" };
 const descEn = {
   "print()": "Prints text or a value to the console. The first function everyone learns.",
   "len()": "Returns the number of items in an object: a string, list, dict, etc.",
@@ -573,6 +574,8 @@ function askInput(text) {
   return new Promise(resolve => {
     inputLabel.textContent = text;
     inputValue.value = "";
+    // Esc/close() не сбрасывают returnValue: без сброса отмена после прошлого OK вернула бы ""
+    inputDialog.returnValue = "";
     inputDialog.addEventListener("close", () => resolve(inputDialog.returnValue === "ok" ? inputValue.value : null), { once: true });
     inputDialog.showModal();
   });
