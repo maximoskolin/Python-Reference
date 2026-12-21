@@ -12,20 +12,31 @@
     --code-bg:#111; --code-text:#e8e8e8; --mark-bg:#fff; --mark-text:#000;
     --mono:'JetBrains Mono','IBM Plex Mono',Consolas,'Cascadia Mono',monospace;
     --sans:'Inter','Helvetica Neue',Helvetica,Arial,system-ui,sans-serif;
+    /* пиксельные PNG-курсоры 16x16: стрелка 0 0, рука 6 0, I-beam и ресайз 8 8 */
+    --cur-arrow:url("./cursor/tile_0049.png") 0 0, auto;
+    --cur-hand:url("./cursor/tile_0134.png") 6 0, pointer;
+    --cur-text:url("./cursor/tile_0141.png") 8 8, text;
+    --cur-resize:url("./cursor/tile_0043.png") 8 8, nwse-resize;
+    --cur-resize-ne:url("./cursor/tile_0042.png") 8 8, nesw-resize;
   }
   :root[data-theme="light"] {
     --bg:#efeeec; --panel:#fff; --rule:#d8d6d2; --text:#000; --text-soft:#1c1c1c;
     --text-dim:#6f6f6f; --ink:#000; --ink-on:#fff;
     --code-bg:#f4f3f1; --code-text:#000; --mark-bg:#000; --mark-text:#fff;
   }
-  * { margin:0; padding:0; box-sizing:border-box; }
+  /* лигатуры JetBrains Mono превращают == в =, != в ≠ — в справочнике кода это враньё */
+  * { margin:0; padding:0; box-sizing:border-box; font-variant-ligatures:none; }
   ::-webkit-scrollbar { width:4px; height:4px; }
   ::-webkit-scrollbar-track { background:transparent; }
   ::-webkit-scrollbar-thumb { background:var(--text-dim); }
   /* scrollbar-width в Chromium отключает ::-webkit-scrollbar, поэтому только Firefox */
   @supports (-moz-appearance:none) { * { scrollbar-width:thin; scrollbar-color:var(--text-dim) transparent; } }
   ::selection { background:var(--ink); color:var(--ink-on); }
+  /* курсоры берутся из переменных --cur-* */
+  html, body { cursor:var(--cur-arrow); }
+  a, button, [role="button"], .copy-btn, .filter-btn, .fav-btn, .pg-load-btn, .pg-btn, .term-close { cursor:var(--cur-hand); }
   body { background:var(--bg); color:var(--text); font-family:var(--sans); min-height:100vh; }
+  textarea, input { cursor:var(--cur-text); }
   /* боковые отступы = колонка контента .container: max(24px, (100% - 1052px) / 2) */
   header { background:var(--panel); border-bottom:1px solid var(--rule); padding:28px max(24px,calc((100% - 1052px)/2)) 24px; position:sticky; top:0; z-index:10; }
   header h1 { font-size:clamp(30px,5.2vw,58px); font-weight:500; letter-spacing:-.04em; line-height:1; display:flex; align-items:center; gap:.24em; color:var(--text); }
@@ -41,7 +52,7 @@
   #search:focus { border-color:var(--ink); }
   #search::placeholder { color:var(--text-dim); }
   .filters { flex:1 1 100%; display:flex; flex-wrap:wrap; gap:0; border-top:1px solid var(--rule); border-left:1px solid var(--rule); }
-  .filter-btn { background:transparent; border:1px solid var(--rule); border-radius:0; padding:8px 12px; color:var(--text-soft); font-family:var(--mono); font-size:12px; letter-spacing:.02em; text-transform:uppercase; cursor:pointer; transition:background .15s,color .15s,border-color .15s; display:inline-flex; align-items:center; }
+  .filter-btn { background:transparent; border:1px solid var(--rule); border-radius:0; padding:8px 12px; color:var(--text-soft); font-family:var(--mono); font-size:12px; letter-spacing:.02em; text-transform:uppercase; transition:background .15s,color .15s,border-color .15s; display:inline-flex; align-items:center; }
   /* ячейки общей таблицы: растягиваются на ряд, ряды ровно во всю ширину колонки */
   .filters .filter-btn { flex:1 1 auto; justify-content:center; border:0; border-right:1px solid var(--rule); border-bottom:1px solid var(--rule); padding:9px 10px; }
   .filter-btn:hover, .filter-btn.active { background:var(--ink); color:var(--ink-on); }
@@ -64,14 +75,14 @@
   .example-wrap { position:relative; display:flex; flex-direction:column; width:100%; box-sizing:border-box; min-width:0; background:var(--code-bg); border:1px solid var(--rule); border-radius:0; }
   .example-head { display:flex; justify-content:flex-end; padding:6px 6px 0; }
   .example { width:100%; box-sizing:border-box; background:transparent; border:0; border-radius:0; padding:6px 12px 10px; font-family:var(--mono); font-size:12.5px; line-height:1.55; color:var(--code-text); white-space:pre; overflow-x:auto; }
-  .copy-btn, .pg-load-btn, .fav-btn { background:transparent; border:1px solid var(--rule); border-radius:0; padding:6px; color:var(--text-soft); cursor:pointer; transition:background .15s,color .15s,border-color .15s; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .copy-btn, .pg-load-btn, .fav-btn { background:transparent; border:1px solid var(--rule); border-radius:0; padding:6px; color:var(--text-soft); transition:background .15s,color .15s,border-color .15s; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
   .copy-btn:hover, .copy-btn:focus-visible, .fav-btn:hover, .pg-load-btn:hover { background:var(--ink); color:var(--ink-on); border-color:var(--ink); outline:none; }
   .copy-btn.copied { background:var(--ink); color:var(--ink-on); border-color:var(--ink); }
   .fav-btn { font-size:13px; line-height:1; }
   .fav-btn.faved { background:var(--ink); color:var(--ink-on); border-color:var(--ink); }
   .no-results { text-align:center; color:var(--text-dim); font-family:var(--mono); font-size:14px; padding:60px 0; grid-column:1/-1; border-right:1px solid var(--rule); border-bottom:1px solid var(--rule); }
   .playground-actions { display:flex; gap:6px; align-items:center; }
-  .pg-btn { background:transparent; border:1px solid var(--rule); border-radius:0; padding:8px 12px; color:var(--text); font-family:var(--mono); font-size:12px; letter-spacing:.02em; text-transform:uppercase; cursor:pointer; transition:background .15s,color .15s,border-color .15s,opacity .15s; display:flex; align-items:center; gap:6px; }
+  .pg-btn { background:transparent; border:1px solid var(--rule); border-radius:0; padding:8px 12px; color:var(--text); font-family:var(--mono); font-size:12px; letter-spacing:.02em; text-transform:uppercase; transition:background .15s,color .15s,border-color .15s,opacity .15s; display:flex; align-items:center; gap:6px; }
   .pg-btn:hover:not(:disabled) { background:var(--ink); border-color:var(--ink); color:var(--ink-on); }
   .pg-btn:disabled { opacity:.4; cursor:not-allowed; }
   .pg-btn.primary { background:var(--ink); border-color:var(--ink); color:var(--ink-on); }
@@ -96,15 +107,15 @@
   .term-panel { position:fixed; right:16px; bottom:64px; z-index:30; width:min(560px,calc(100vw - 32px)); height:min(540px,80vh); overflow:auto; min-width:320px; min-height:240px; max-width:95vw; max-height:90vh; display:flex; flex-direction:column; background:var(--panel); border:1px solid var(--rule); border-radius:0; }
   .term-panel[hidden] { display:none; }
   /* нативный уголок resize:both живёт только в правом нижнем углу, поэтому ручка своя и встаёт в угол напротив прижатого (см. placePanel) */
-  .term-grip { position:absolute; top:0; left:0; z-index:1; width:14px; height:14px; cursor:nwse-resize; touch-action:none; user-select:none; opacity:.55; transition:opacity .15s; background:linear-gradient(135deg, transparent 0 17%, var(--text-soft) 17% 26%, transparent 26% 36%, var(--text-soft) 36% 45%, transparent 45%); }
-  .term-grip.tr { left:auto; right:0; cursor:nesw-resize; transform:rotate(90deg); }
+  .term-grip { position:absolute; top:0; left:0; z-index:1; width:14px; height:14px; cursor:var(--cur-resize); touch-action:none; user-select:none; opacity:.55; transition:opacity .15s; background:linear-gradient(135deg, transparent 0 17%, var(--text-soft) 17% 26%, transparent 26% 36%, var(--text-soft) 36% 45%, transparent 45%); }
+  .term-grip.tr { left:auto; right:0; cursor:var(--cur-resize-ne); transform:rotate(90deg); }
   .term-grip.br { top:auto; bottom:0; left:auto; right:0; transform:rotate(180deg); }
-  .term-grip.bl { top:auto; bottom:0; cursor:nesw-resize; transform:rotate(-90deg); }
+  .term-grip.bl { top:auto; bottom:0; cursor:var(--cur-resize-ne); transform:rotate(-90deg); }
   .term-grip:hover { opacity:1; }
   .term-head { flex-shrink:0; display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 14px; border-bottom:1px solid var(--rule); font-family:var(--mono); font-size:12px; letter-spacing:.04em; text-transform:uppercase; color:var(--text); }
   .term-head > span, .term-head .pg-btn { white-space:nowrap; }
   .term-head > span { min-width:0; overflow:hidden; text-overflow:ellipsis; }
-  .term-close { background:transparent; border:1px solid var(--rule); border-radius:0; padding:4px 8px; font-family:var(--mono); font-size:12px; color:var(--text-soft); cursor:pointer; }
+  .term-close { background:transparent; border:1px solid var(--rule); border-radius:0; padding:4px 8px; font-family:var(--mono); font-size:12px; color:var(--text-soft); }
   .term-close:hover, .term-close:focus-visible { background:var(--ink); color:var(--ink-on); border-color:var(--ink); outline:none; }
   /* свой модал ввода вместо нативного prompt(): его цвет браузер менять не даёт */
   /* margin:auto — иначе сброс * { margin:0 } снимает центрирование top-layer диалога */
@@ -233,8 +244,8 @@ const data = [
   { name: "try / except / finally", cat: "исключения", desc: "finally выполняется всегда — и при ошибке, и без неё. Используется для закрытия файлов и соединений.", syntax: "try:\n    ...\nexcept:\n    ...\nfinally:\n    ...", example: 'try:\n    f = open("file.txt")\n    data = f.read()\nexcept FileNotFoundError:\n    print("File not found")\nfinally:\n    print("This always runs")' },
   { name: "raise", cat: "исключения", desc: "Явно вызывает исключение. Используется, когда данные некорректны.", syntax: "raise ErrorType(message)", example: 'def divide(a, b):\n    if b == 0:\n        raise ValueError("Divisor cannot be 0")\n    return a / b\n\ntry:\n    divide(10, 0)\nexcept ValueError as e:\n    print("Error:", e)  # Error: Divisor cannot be 0' },
   { name: "Exception", cat: "исключения", desc: "Базовый класс всех исключений. Используется, когда нужно поймать любую ошибку.", syntax: "except Exception as e:", example: 'try:\n    result = 10 / 0\nexcept Exception as e:\n    print(type(e).__name__, ":", e)\n# ZeroDivisionError : division by zero' },
-  { name: "os.path", cat: "модули", desc: "Работа с путями к файлам и папкам. Не зависит от операционной системы.", syntax: "import os", example: 'import os\n\nos.path.exists("file.txt")          # True/False\nos.path.join("folder", "file.txt")  # "folder/file.txt"\nos.path.basename("/a/b/c.txt")      # "c.txt"\nos.listdir(".")                     # список файлов в папке' },
-  { name: "datetime", cat: "модули", desc: "Работа с датой и временем.", syntax: "from datetime import datetime, timedelta", example: 'from datetime import datetime, timedelta\n\nnow = datetime.now()\nprint(now)                       # 2024-01-15 14:30:00\nprint(now.year)                  # 2024\nprint(now.strftime("%d.%m.%Y"))  # 15.01.2024\n\ntomorrow = now + timedelta(days=1)' },
+  { name: "os.path", cat: "модули", desc: "Работа с путями к файлам и папкам. Код один для всех ОС, но разделитель путей свой в каждой системе.", syntax: "import os", example: 'import os\n\nos.path.exists("file.txt")          # True/False\nos.path.join("folder", "file.txt")  # "folder/file.txt" (на Windows: "folder\\file.txt")\nos.path.basename("/a/b/c.txt")      # "c.txt"\nos.path.dirname("/a/b/c.txt")       # "/a/b"' },
+  { name: "datetime", cat: "модули", desc: "Работа с датой и временем.", syntax: "from datetime import datetime, timedelta", example: 'from datetime import datetime, timedelta\n\nnow = datetime.now()\nprint(now)                       # 2024-01-15 14:30:00.123456 (с микросекундами)\nprint(now.year)                  # 2024\nprint(now.strftime("%d.%m.%Y"))  # 15.01.2024\n\ntomorrow = now + timedelta(days=1)' },
   { name: "random", cat: "модули", desc: "Генерирует случайные числа и выбирает случайные элементы.", syntax: "import random", example: 'import random\n\nrandom.randint(1, 10)         # случайное целое 1-10\nrandom.random()               # случайное дробное 0.0-1.0\nrandom.choice(["a","b","c"])  # случайный элемент\n\nnums = [1, 2, 3, 4]\nrandom.shuffle(nums)          # перемешивает nums на месте\nprint(nums)' },
   { name: "json", cat: "модули", desc: "Чтение и запись JSON — стандартного формата обмена данными.", syntax: "import json", example: 'import json\n\ndata = {"name": "Ann", "age": 25}\njson_str = json.dumps(data, ensure_ascii=False)\n\nobj = json.loads(json_str)\nprint(obj["name"])  # Ann' },
   { name: "math", cat: "модули", desc: "Математические функции: корень, степень, тригонометрия, константы.", syntax: "import math", example: 'import math\n\nmath.sqrt(16)      # 4.0\nmath.pow(2, 10)    # 1024.0\nmath.pi            # 3.14159...\nmath.floor(3.9)    # 3\nmath.ceil(3.1)     # 4\nmath.factorial(5)  # 120' },
