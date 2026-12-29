@@ -635,8 +635,44 @@ async function execute() {
 }
 
 pgRun.addEventListener("click", execute);
+const INDENT = "    ";
+// после Esc следующий Tab уводит фокус как обычно, иначе из редактора не выйти с клавиатуры
+let tabLeaves = false;
+// execCommand, а не присваивание value: так работает Ctrl+Z
+function replaceCode(from, to, text) {
+  pgCode.setSelectionRange(from, to);
+  if (!document.execCommand(text ? "insertText" : "delete", false, text)) pgCode.setRangeText(text, from, to, "end");
+}
+pgCode.addEventListener("blur", () => { tabLeaves = false; });
 pgCode.addEventListener("keydown", e => {
-  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); execute(); }
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); execute(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  if (e.key === "Escape") { tabLeaves = true; return; }
+  if (e.key === "Shift") return;
+  const leave = tabLeaves;
+  tabLeaves = false;
+  if (e.key !== "Enter" && (e.key !== "Tab" || leave)) return;
+  e.preventDefault();
+  const { value: v, selectionStart: s, selectionEnd: end } = pgCode;
+  const from = v.slice(0, s).lastIndexOf("\n") + 1;
+  if (e.key === "Enter") {
+    const line = v.slice(from, s);
+    const indent = line.match(/^ */)[0] + (/:\s*(#.*)?$/.test(line) ? INDENT : "");
+    replaceCode(s, end, "\n" + indent);
+  } else if (!e.shiftKey && s === end) {
+    replaceCode(s, end, " ".repeat(INDENT.length - (s - from) % INDENT.length));
+  } else {
+    let to = v.indexOf("\n", end > s && v[end - 1] === "\n" ? end - 1 : end);
+    if (to < 0) to = v.length;
+    const block = v.slice(from, to);
+    const next = e.shiftKey ? block.replace(/^( {1,4}|\t)/gm, "") : block.replace(/^/gm, INDENT);
+    if (next === block) return;
+    replaceCode(from, to, next);
+    if (s === end) {
+      const caret = Math.max(from, s - (block.length - next.length));
+      pgCode.setSelectionRange(caret, caret);
+    } else pgCode.setSelectionRange(from, from + next.length);
+  }
 });
 
 pgClear.addEventListener("click", () => {
